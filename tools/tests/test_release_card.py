@@ -1,6 +1,5 @@
 import copy
 import json
-import math
 import os
 from pathlib import Path
 import sys
@@ -76,14 +75,26 @@ class ReleaseCardTests(unittest.TestCase):
                     with self.subTest(plane=plane, neuron=neuron):
                         self.assertIn(neuron, chosen)
 
-    def test_the_pairs_on_a_card_give_its_result(self):
+    def test_the_rule_of_the_tree_agrees_with_the_engine_on_worked_examples(self):
+        # depth, place, improving, static score minus alpha, node type; the margin is 40 for each ply left after the reduction
+        for move, expected in (((3, 5, 1, 0, 1), True),      # reduction 2, no ply left: pruned at a level score
+                               ((3, 5, 1, 1, 1), False),
+                               ((8, 5, 1, -200, 1), True),   # reduction 2, 5 plies left: 200 below is the limit
+                               ((8, 5, 1, -199, 1), False),
+                               ((8, 5, 0, -160, 1), True),   # not improving: reduction 3, 4 plies left
+                               ((8, 5, 1, -900, 0), False)):  # never at a node of the principal variation
+            with self.subTest(move=move):
+                self.assertEqual(release_card.pruned(*move), expected)
+
+    def test_the_tree_counts_in_the_alt_text_are_those_of_the_sample(self):
         card = json.loads((ROOT / "docs/releases/v0.10.0-card.json").read_text(encoding="utf-8"))
-        counts = card["artwork"]["counts"]
-        score = sum(n * points for n, points in zip(counts, (2, 1.5, 1, 0.5, 0))) / (2 * sum(counts))
-        self.assertEqual(card["result"]["value"], f"{400 * math.log10(score / (1 - score)):+.1f}")
-        for wrong in ([1000], [1, 2, 3, 4, 5]):
-            with self.subTest(counts=wrong), self.assertRaises(ValueError):
-                release_card.render(dict(card, artwork=dict(card["artwork"], counts=wrong)))
+        rows = (ROOT / card["artwork"]["moves"]).read_text(encoding="ascii").split()[1:]
+        out = sum(release_card.pruned(*map(int, row.split(","))) for row in rows)
+        self.assertIn(f"{len(rows)} sampled moves", card["artwork"]["labels"])
+        self.assertIn(f"{len(rows) - out} green ones", card["alt"])
+        self.assertIn(f"{out} grey ones", card["alt"])
+        with self.assertRaises(ValueError):
+            release_card.render(dict(card, artwork=dict(card["artwork"], moves_sha256="0" * 64)))
 
 
 if __name__ == "__main__":

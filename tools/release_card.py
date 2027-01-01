@@ -195,30 +195,61 @@ def weights_art(spec, accent):
     return out
 
 
-def pairs_art(spec, accent):
-    """One square for each opening of a match played with both colours, sorted by the points of the new version: both games won in the
-    accent, both lost in ink, level on the page colour. counts is the number of openings with 2, 1.5, 1, 0.5 and 0 points."""
-    counts, labels = spec["counts"], spec["labels"]
-    if len(counts) != 5 or len(labels) != 5 or sum(counts) != 1000:
-        raise ValueError("pairs artwork takes five counts that add up to 1000 and five labels")
-    shades = [accent, mix(PAGE, accent, 0.5), PAGE, mix(PAGE, INK, 0.4), INK]
-    x0, y0, cell, rows = ART[0], ART[1] + 32, 12, 25
-    out = [text(spec["title"].upper(), SANS, 13, x0, ART[1] + 14, {"wght": 650}, 0.08, fill=INK2)[0]]
-    first = 0
-    for shade, n in zip(shades, counts):
-        squares = "".join(f"M{x0 + i // rows * cell + .5} {y0 + i % rows * cell + .5}h{cell - 1}v{cell - 1}h-{cell - 1}z" for i in range(first, first + n))
-        out.append(f'<path d="{squares}" fill="{shade}" stroke="{RULE}"/>')
-        first += n
-    y = y0 + rows * cell + 44
-    for shade, n, label in zip(shades, counts, labels):
-        out.append(f'<rect x="{x0 + .5}" y="{y - 14.5}" width="17" height="17" fill="{shade}" stroke="{RULE}"/>')
-        out.append(text(label, SANS, 20, x0 + 32, y, {"wght": 500})[0])
-        out.append(text(str(n), SANS, 20, x0 + 40 * cell, y, {"wght": 650}, anchor="end")[0])
-        y += 36
-    return out
+def pruned(depth, place, improving, score, node):
+    """The late quiet rule of v0.10.0 (Searcher.canPruneLateQuietOnStatic): the static score, plus 40 for each ply left after the
+    reduction, is not above alpha. Not at a node of the principal variation (node 0). score is the static score minus alpha."""
+    reduction = max(1, int(1 + math.log(depth) * math.log(place) / 1.7)) + (not improving)
+    return node != 0 and score + 40 * max(0, depth - 1 - reduction) <= 0
 
 
-ARTWORK = {"weights": weights_art, "pairs": pairs_art}  # a release with another kind of artwork adds its drawing here
+def tree_art(spec, accent):
+    """A sample of recorded late quiet moves as the twigs of a tree, grouped by search depth (8 and more as one branch) and then by
+    place in the move order (up to 8th, up to 16th, later). Moves the rule leaves run on in the accent, moves it prunes stop short.
+    The groups are statistics of many searches: the branches are not lines of play."""
+    raw = (ROOT / spec["moves"]).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != spec["moves_sha256"]:
+        raise ValueError(f"{spec['moves']} is not the named sample")
+    groups, count = {}, 0
+    for row in raw.decode("ascii").split()[1:]:
+        move = [int(v) for v in row.split(",")]
+        groups.setdefault(min(move[0], 8), {}).setdefault((move[1] > 8) + (move[1] > 16), []).append(pruned(*move))
+        count += 1
+    x0, x1, top, foot = ART[0], ART[2], ART[1] + 1, ART[3] - 38
+    parts = sum(len(g) for g in groups.values())
+    step = (foot - top + 1 - 14 * (len(groups) - 1) - 4 * (parts - len(groups))) / (count - 1)
+    root, grey, y = (top - 1 + foot) / 2, mix(PAGE, INK, 0.48), top
+    limbs, kept, cut = [], [], []
+
+    def curve(xa, ya, xb, yb, w, fill, more=""):
+        m = (xa + xb) / 2
+        return (f'<path d="M{num(xa)} {num(ya)}C{num(m)} {num(ya)} {num(m)} {num(yb)} {num(xb)} {num(yb)}{more}" fill="none" '
+                f'stroke="{fill}" stroke-width="{num(w)}"' + (' stroke-linecap="round"/>' if fill == INK else "/>"))
+
+    for group in groups.values():
+        mids = []
+        for twigs in group.values():
+            mid = y + (len(twigs) - 1) * step / 2
+            mids.append((mid, len(twigs)))
+            for i, out in enumerate(twigs):
+                end = y + i * step
+                if out:
+                    cut.append(curve(x0 + 230, mid, x0 + 330, end, 1.1, grey, "h34"))
+                else:
+                    kept.append(curve(x0 + 230, mid, x0 + 330, end, 2, accent, f"H{x1}"))
+            y += len(twigs) * step + 4
+        y += 10
+        size = sum(n for _, n in mids)
+        node = sum(mid * n for mid, n in mids) / size
+        limbs.append(curve(x0 + 8, root, x0 + 130, node, 1.2 + size ** 0.5 * 0.75, INK))
+        limbs += [curve(x0 + 130, node, x0 + 230, mid, 1 + n ** 0.5 * 0.5, INK) for mid, n in mids]
+    left, right = spec["labels"]
+    return cut + kept + limbs + [
+        f'<rect x="{x0}" y="{num(root - 11)}" width="22" height="22" fill="{INK}"/>',
+        text(left.upper(), SANS, 13, x0, ART[3], {"wght": 650}, 0.04, fill=INK2)[0],
+        text(right.upper(), SANS, 13, x1, ART[3], {"wght": 650}, 0.04, anchor="end", fill=INK2)[0]]
+
+
+ARTWORK = {"weights": weights_art, "tree": tree_art}  # a release with another kind of artwork adds its drawing here
 
 
 # The card ------------------------------------------------------------------------------------
