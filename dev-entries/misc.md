@@ -1877,3 +1877,18 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 - B, Classical, 20+0.2, 1,000 games: +79.5 Elo (+66.1 to +93.0).
 - C, Empyrean I, 5+0.05, 2,000 games: +67.2 Elo (+57.9 to +76.5).
 - Time to depth 13: 0.936 with Classical and 0.802 with Empyrean I, different trees.
+
+### [2027-01-01] Release preparation of v0.10.0, "Quiet Move Search" (#632 / #644 / #645)
+
+**Built:** the README, the CCRL guide and the release notes for v0.10.0, and the release procedure with the expected identity of every asset, `docs/releases/v0.10.0-checklist.md`.
+
+**Decisions Made:**
+- The record of the first candidate is merged unchanged as evidence of a failed qualification. Only the log had a conflict, and both sides are kept.
+- The identity of the jar is settled before the tag, because tags of the form `v*` can be neither moved nor deleted here.
+- The master merge of #556 is taken into develop, because master only accepts a head that is up to date. It changes no file.
+
+**Broke / Fixed:**
+- The CCRL guide said that local Syzygy files are not read, that the engine has no third-party chess code, and that it is mainly tested at 10+0.1 and 40/4. It now names tables at the root only, the decoder from Fathom, and the controls of the qualification. It claims no CCRL rating or test.
+
+**Measurements:**
+- Develop `b5443aa4`, built from a clean clone with Temurin 21.0.13.1+2: SHA-256 `c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c`, equal to the qualified jar of `c09f9463`.
