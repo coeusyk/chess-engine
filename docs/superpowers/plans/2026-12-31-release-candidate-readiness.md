@@ -155,7 +155,8 @@ A match cannot settle this. An ending reached in about one game of 200 moves the
   - [x] Match B: pass, +79.5 Elo (66.1 to 93.0). The first attempt is void, stopped at the word of the owner before a game had finished. Replayed on 2027-01-01 with the same artifacts, settings and seed
   - [x] Match C: pass, +67.2 Elo (57.9 to 76.5)
 - [x] 5. The report, in the record of the results, with the statistics checked against the game records. Drafts of the changelog, the release notes and the card in a pull request of their own
-- [ ] 6. The release: merges, promotion to master, tag, comparison of the jar of the workflow with the tested one, publication. Each needs the word of the owner
+- [x] 6. Release preparation: #644, #645 and the record of the first candidate (#632) merged, README and CCRL guide brought to v0.10.0, develop built with the Java of the release workflow to the qualified jar
+- [ ] 7. The release by [the procedure](../../releases/v0.10.0-checklist.md): promotion to master, tag, workflow, comparison of its jar with the qualified one, publication. Each needs the word of the owner
 
 **Dropped from step 3:** two further checks that this plan had named, bare-king games with several threads and the depth on a warm table. The owner asked for the established procedure. Both were measured as diagnostics, and their results are in the record.
 
@@ -188,5 +189,5 @@ A match cannot settle this. An ending reached in about one game of 200 moves the
   - C written above. D done, `lane_test.sh` 14 of 14. E recorded
   - Results and faults: [record](../../engineering/investigations/2026-12-31-rook-bishop-classical-score.md)
 - **Branches:** both changes are on develop. The first form of the change for the ending is on the local branch `feat/rook-bishop-classical-score`, and its patch is in the data of the record
-- **Next action:** step 6, by the owner
+- **Next action:** step 7, by the owner
 - **Final review:** three done on 2026-12-31. Gemini Helium and Claude Opus 5.6 on the whole, Claude Sonnet 5.6 on the correction of the storing in #641, all at high effort. Findings resolved

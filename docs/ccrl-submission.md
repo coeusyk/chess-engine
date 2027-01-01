@@ -9,8 +9,8 @@
 | Repository     | Public, https://github.com/coeusyk/chess-engine (GPL-3.0)          |
 | Language       | Java 21+                                                           |
 | Architecture   | Bitboard, Negamax + Alpha-Beta, PVS, aspiration windows, Lazy SMP |
-| Evaluation     | Hand-crafted (HCE), tapered mid/endgame, Texel-tuned parameters   |
-| Tablebases     | None from local files. Optional online probe at the root, off by default |
+| Evaluation     | Hand-crafted (HCE) by default, tapered mid/endgame, Texel-tuned parameters. Optional neural network Empyrean I, inside the release JAR |
+| Tablebases     | Local Syzygy files at the root only, off by default. No probing inside the search. Optional online probe at the root, off by default |
 
 ---
 
@@ -50,10 +50,10 @@ the tester are listed first.
 |--------------------|--------|---------|-----|-------|---------------------------------------------------------------------------|
 | `Hash`             | spin   | 64      | 1   | 65536 | Transposition table size in MiB. Set to ≥ 128 MiB for long TC games.     |
 | `Threads`          | spin   | 1       | 1   | 512   | Search thread count (Lazy SMP). 1–2 threads recommended for CCRL testing. |
-| `SyzygyPath`       | string | (empty) |     |       | Accepted but has no effect (#524). Local Syzygy files are not read. Leave it empty. |
+| `SyzygyPath`       | string | (empty) |     |       | Folders with local Syzygy files, separated by `;` on Windows and `:` elsewhere. Used for the moves at the root only, not inside the search. Empty means no tables. |
 | `SyzygyOnline`     | check  | false   |     |       | Ask the Lichess tablebase service at the root, up to 5 pieces. Needs network access. Keep it off for rating games. |
-| `SyzygyProbeDepth` | spin   | 1       | 0   | 100   | Applies to probes inside the search, which the online prober does not make. No effect at present. |
-| `Syzygy50MoveRule` | check  | true    |     |       | With `SyzygyOnline`, count cursed wins and blessed losses as draws.        |
+| `SyzygyProbeDepth` | spin   | 1       | 0   | 100   | Applies to probes inside the search, which Vex does not make. No effect at present. |
+| `Syzygy50MoveRule` | check  | true    |     |       | With tables, local or online, count cursed wins and blessed losses as draws. |
 | `Ponder`           | check  | false   | —   | —     | Enable pondering.                                                          |
 | `OwnBook`          | check  | false   | —   | —     | Use the built-in Polyglot opening book.                                    |
 | `BookFile`         | string | Performance.bin | — | —  | Path to a custom Polyglot book file.                                      |
@@ -68,29 +68,31 @@ setoption name Hash value 128
 setoption name Threads value 1
 ```
 
-The engine cannot use Syzygy files. A tablebase setting in the GUI only affects the adjudication by the GUI.
+These settings use the Classical evaluator, which is the default, and no tablebases. To give the engine local Syzygy files, set `SyzygyPath`. A tablebase setting in the GUI alone only affects the adjudication by the GUI.
 
 ---
 
 ## Recommended Time Control
 
-The engine has been tested primarily at **10+0.1** (10 seconds per game with 100 ms
-increment) and **40/4** (40 moves in 4 minutes). Either is suitable for CCRL entry
-testing. CCRL standard time controls are accepted.
+v0.10.0 was qualified in self-play against v0.9.0 at **5+0.05** and **20+0.2**, on one
+thread. Those matches compare two versions of Vex and give no CCRL rating. Longer
+controls and repeating controls such as 40 moves in a fixed time are supported and were
+not part of that qualification. A control with an increment is recommended, because games
+without one can be lost on time when the GUI or the host adds delay.
 
 ---
 
 ## Known Limitations
 
-### No local tablebases
+### Local tablebases at the root only
 
-The engine lists `SyzygyPath` and ignores its value, so endings are played by search and evaluation alone (#524).
+With `SyzygyPath` set, a position on the board that the files hold is played without giving its result away: only moves of the best rank under the fifty-move rule are searched, and the search chooses among them. The tables are not probed inside the search, so an ending is not recognised before it is on the board, and the score shown is that of the search. Files for 3 to 5 pieces were tested. Files for 6 and 7 pieces were not, files of 2 GiB or more are skipped, and the checksum of a file is not read. No match was played with tables.
 
-Bishop and knight against a lone king is the hardest elementary mate and takes up to 33 moves with best play. The engine evaluates it as winning on material, but there is no guarantee that it mates within the fifty-move rule.
+Bishop and knight against a lone king is the hardest elementary mate and takes up to 33 moves with best play. The engine evaluates it as winning on material, but without tables it has not mated within the fifty-move rule in any of 40 tested starts.
 
 ### Online tablebase probe
 
-With `SyzygyOnline` set to true the engine asks the Lichess service for positions of up to 5 pieces at the root and plays the returned move. There are no probes inside the search. If the service does not answer, the engine searches normally. The option is off by default and is not meant for rating games.
+With `SyzygyOnline` set to true the engine asks the Lichess service for positions of up to 5 pieces at the root and plays the returned move. There are no probes inside the search. If the service does not answer or has no result for the position, the engine searches normally. When `SyzygyPath` has tables, they are used and the service is not asked. The option is off by default and is not meant for rating games.
 
 ### Maximum search depth
 
@@ -126,7 +128,7 @@ The script:
   Repetition and 50-move draws now return a penalty for the winning side, so the
   engine avoids cycling in won KQ vs K and KR vs K endgames.
 - **KBN vs K probe verification (#126):** 4-piece positions are within the
-  5-piece limit of the probe. Local Syzygy files are not read (#524).
+  5-piece limit of the online probe. Since v0.10.0 local files are read at the root (#626).
 
 ---
 
@@ -153,29 +155,32 @@ Required information (per Graham Banks, CCRL — exact fields from t=11975):
 
 **On open/closed source:** The engine is open source under the GNU General Public
 License v3.0. It is built from original source code only, with no proprietary chess
-code and no licensed third-party chess logic. Standard Maven dependencies (Spring Boot, JUnit, slf4j) are used
-for the UCI interface and tests under their respective open-source licences.
+code. One part is a translation of third-party open-source code: the Syzygy decoder comes
+from Fathom (MIT licence, notice in `NOTICE` and inside the JAR). The release JAR also
+contains SLF4J and Logback. JUnit and Spring Boot are used for the tests and the separate REST module.
 
-### Forum Post Template for Vex 0.5.5
+### Forum Post Template for Vex 0.10.0
 
-_(Update version number once the release workflow completes.)_
+_(A draft. Nothing has been submitted for this version.)_
 
-**Title:** New engine: Vex 0.5.5 (Java, open source)
+**Title:** Vex 0.10.0 (Java, open source)
 
 **Body:**
 
 ```
-Engine:            Vex 0.5.5
+Engine:            Vex 0.10.0
 Author:            Yash Karecha (coeusyk), India
 Open source:       Yes (GPL-3.0)
 Homepage:          https://github.com/coeusyk/chess-engine
 Download:          https://github.com/coeusyk/chess-engine/releases
-Run command:       java -jar engine-uci-0.5.5.jar  (requires Java 21+)
+Run command:       java -jar engine-uci-0.10.0.jar  (requires Java 21+)
 Estimated strength No CCRL estimate. No rating on the CCRL scale was measured.
 Settings:          Hash 128 MiB, 1 thread
 Architecture:      Bitboard, Negamax/PVS, aspiration windows, Lazy SMP
-Tablebases:        None (local Syzygy files are not supported)
-Evaluation:        HCE tapered mid/endgame, Texel-tuned
+Tablebases:        Optional local Syzygy files at the root (SyzygyPath), off by default.
+                   No probing inside the search.
+Evaluation:        HCE tapered mid/endgame, Texel-tuned (default). Optional network
+                   Empyrean I with EvalType=NNUE, to be tested as a separate entry.
 Note:              Java engine — JVM handles SIMD/avx2 at run time via JIT.
                    Tester needs Java 21 or later.
 ```
@@ -186,6 +191,7 @@ Note:              Java engine — JVM handles SIMD/avx2 at run time via JIT.
 |---------|-------------|----------------------------------------------------|
 | 0.5.4   | 2026-04-08  | http://kirill-kryukov.com/chess/discussion-board/viewforum.php?f=7 |
 | 0.5.5   | (pending)   | — |
+| 0.10.0  | not submitted | — |
 
 - **Forum:** http://kirill-kryukov.com/chess/discussion-board/viewforum.php?f=7
 - **Instructions post:** http://kirill-kryukov.com/chess/discussion-board/viewtopic.php?t=11975

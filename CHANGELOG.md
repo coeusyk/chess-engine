@@ -7,7 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.10.0] - 2027-01-01
 
-Search is the subject of this release: quiet moves are ordered with the moves before them and skipped when they promise nothing, and several wrong answers are corrected. Classical stays the default and Empyrean I the optional network, with unchanged weights. The figures below come from different kinds of evidence, kept apart: three fixed-count matches of the release candidate against the published v0.9.0, tests and screens of single changes on the way, and timings. All matches are self-play between versions of Vex on one host. None of them is a rating against other engines.
+Search is the subject of this release: quiet moves are ordered with the moves before them and skipped when they promise nothing, and several wrong answers are corrected. Classical stays the default and Empyrean I the optional network, with unchanged weights. The figures below come from different kinds of evidence, kept apart: three fixed-count matches of the release candidate against the published v0.9.0, tests and screens of single changes on the way, and timings. All matches are internal self-play between versions of Vex, on one thread and one host. Their figures are not externally calibrated Elo ratings. All three matches of the candidate passed.
 
 ### Highlights
 
