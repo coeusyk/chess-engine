@@ -2,7 +2,7 @@
 
 **Phase:** 26, NNUE Qualification and Default Adoption (`dev-entries/phase-26.md`).
 
-**Status:** the direction, the four stages and the rules of section 4 are approved (2027-01-01, section 8). The start of every stage is a separate approval. Stage 1 was approved and run on 2027-01-01, with the results in `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md`. Stages 2 to 4 have not been launched: no registered game, no training, no engine change. The state of each stage is in #653.
+**Status:** the direction, the four stages and the rules of section 4 are approved (2027-01-01, section 8). The start of every stage is a separate approval. Stages 1 and 2 were approved and run on 2027-01-01, with the results in `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md`. `h512_s8_a` passed stage 1 and missed a memory ceiling in stage 2, so its assessment has ended and stage 3 is not played. The owner accepted the measured memory on 2027-01-01. The next step is stage 4 without `h512_s8_a`, which needs its own approval. No registered game, no training and no engine change so far. The state of each stage is in #653.
 
 **Objective:** the strongest practical Vex for a user who downloads it and changes nothing.
 
@@ -511,7 +511,8 @@ What would order them: a clear gain of `h512_s8_a` in stages 3 and 4 speaks for 
   - the screening driver searched six positions of the old suite, with Empyrean I's file in the place of `h512_s8_a`
   - the new definition of "solved" was applied to the saved rows of v0.10.0
 - **Rehearsal, 2027-01-01:** the first run failed on two faults of the tooling, and the second run passed. Section 4.10 has both
-- **Stage 1, 2027-01-01:** both networks pass the screening. The last step of the part with the registered suite crashed on a position that decides nothing, and the repaired script judged a copy of its rows. The part is closed formally with the repaired script in a run folder of its commit, without a new rule or limit
+- **Stage 1, 2027-01-01:** both networks pass the screening. The last step of the part with the registered suite crashed on a position that decides nothing, and the repaired script judged a copy of its rows. The part was closed formally with the repaired script in a run folder of its commit, without a new rule or limit
+- **Stage 2, 2027-01-01:** the first session was void because of the host, and the second one is valid. `h512_s8_a` misses the ceiling with four threads (516 MiB in one round, limit 368). Empyrean I keeps every limit
 - **Independent review, 2027-01-01:** two fresh, read-only reviewers (Opus 5.6 and Gemini, both at high effort) got the rules, the evidence and the tooling without this plan. The Gemini line took part in earlier work on Empyrean, so its independence is limited. Both found the statistics and the equality of the sides right. What they found wrong, and what was done:
 
 | Finding | By | Done |
