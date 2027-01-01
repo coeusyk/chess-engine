@@ -238,6 +238,8 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     p.add_argument("--tc", default=None, help="Time control, default from the config.")
     p.add_argument("--concurrency", type=int, default=None, help="Default from the config.")
     p.add_argument("--openings-file", default=None)
+    p.add_argument("--opening-order", choices=("random", "sequential"), default="random",
+                   help="sequential plays a frozen opening file from its first line on, so several matches get the same openings.")
     p.add_argument("--allow-startpos", action="store_true")
     p.add_argument("--log-path", required=True)
     p.add_argument("--pgn-path", required=True)
@@ -280,11 +282,12 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     for output in (pgn_out, log_out):
         Path(output).parent.mkdir(parents=True, exist_ok=True)
     cc_args = build_arguments(config, engine, root=root, java=java, vex_jar=os.path.abspath(args.vex), games=args.games,
-                              seed=args.seed, tc=tc, concurrency=concurrency, pgn_out=pgn_out, openings_file=book)
+                              seed=args.seed, tc=tc, concurrency=concurrency, pgn_out=pgn_out, openings_file=book,
+                              opening_order=args.opening_order)
     refuse_unverifiable(cc_args, config["vex"])
 
     parameters = {"tc": tc, "games": args.games, "seed": args.seed, "concurrency": concurrency,
-                  "threads_per_engine": match["threads_per_engine"], "opening_order": "random", "adjudication": match["adjudication"]}
+                  "threads_per_engine": match["threads_per_engine"], "opening_order": args.opening_order, "adjudication": match["adjudication"]}
     record = sprt_linux.build_provenance(
         launcher_path=Path(__file__).resolve(), new_jar=Path(args.vex), old_jar=artifact,
         opening_book=None if book is None else Path(book), parameters=parameters, arguments=cc_args,

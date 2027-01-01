@@ -34,6 +34,35 @@
       "network_sha256": "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748",
       "source": "local build of fix/empyrean-output-layer-v8 with Empyrean I bundled (network SHA-256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748), not published",
       "options": {"Hash": 64, "Threads": 1, "EvalType": "NNUE", "StrictNnue": true, "OwnBook": false, "SyzygyOnline": false}
+    },
+    "v0.10.0-classical": {
+      "name": "Vex",
+      "version": "0.10.0",
+      "artifact": "engine-uci-0.10.0.jar",
+      "sha256": "c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c",
+      "source_commit": "6f3edc0646d6a135f6de2bc9c64c24a968e891a1",
+      "source": "published GitHub release v0.10.0 with its default evaluator",
+      "options": {"Hash": 64, "Threads": 1, "EvalType": "Classical", "OwnBook": false, "SyzygyOnline": false}
+    },
+    "v0.10.0-empyrean-1": {
+      "name": "Vex",
+      "version": "0.10.0",
+      "artifact": "engine-uci-0.10.0.jar",
+      "sha256": "c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c",
+      "source_commit": "6f3edc0646d6a135f6de2bc9c64c24a968e891a1",
+      "network_sha256": "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748",
+      "source": "published GitHub release v0.10.0 with its bundled network",
+      "options": {"Hash": 64, "Threads": 1, "EvalType": "NNUE", "StrictNnue": true, "OwnBook": false, "SyzygyOnline": false}
+    },
+    "v0.10.0-h512-s8-a": {
+      "name": "Vex",
+      "version": "0.10.0",
+      "artifact": "engine-uci-0.10.0.jar",
+      "sha256": "c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c",
+      "source_commit": "6f3edc0646d6a135f6de2bc9c64c24a968e891a1",
+      "network_sha256": "31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585",
+      "source": "published GitHub release v0.10.0 with the experimental network h512_s8_a from a file beside the jar, not a released configuration",
+      "options": {"Hash": 64, "Threads": 1, "EvalType": "NNUE", "StrictNnue": true, "EvalFile": "h512_s8_a.nnue", "OwnBook": false, "SyzygyOnline": false}
     }
   },
   "ccrl_reference": "CCRL 40/15 list, computed 2026-12-04 (computerchess.org.uk/ccrl/4040/). Single CPU rows. Conditions: 40 moves in 15 minutes scaled to an i7-4770k, ponder off, general book up to 12 moves, 3-4-5 piece tablebases, 256 or 512 MB hash.",
