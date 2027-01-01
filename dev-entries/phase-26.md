@@ -36,8 +36,9 @@ Replacing the network and adopting a default are two questions with separate gat
 | Stage 2, native session | run on 2027-01-01. `h512_s8_a` misses the memory ceiling with four threads, and its assessment ends. Empyrean I keeps every limit | the same |
 | The owner's decision on the memory of Classical and Empyrean I | all three figures accepted, 2027-01-01 | the same |
 | Stage 3, match of the networks | not played, because `h512_s8_a` is out | #653 |
-| Stage 4, external campaign without `h512_s8_a`, 1,100 games | prepared, not started, needs its own approval and a host that passes its checks | #653 |
-| Default evaluator: match without the vector module, distribution | proposed in section 5 of the plan, not authorized | #653 |
+| Stage 4, external campaign without `h512_s8_a`, 1,100 games | played on 2027-01-01, all eight blocks valid. Empyrean I meets the external criterion for the default | `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md` |
+| Default evaluator: matches against Classical without and with the vector module, then a longer control with four threads | authorized on 2027-01-01, registered in #657 | #653, #657 |
+| Default evaluator: distribution and packaging | open, nothing authorized beyond an assessment of the existing findings | section 5 of the plan |
 
 The external campaign also serves #414 under Parallax (#397). It replaces none of the results recorded there.
 
@@ -161,3 +162,20 @@ The external campaign also serves #414 under Parallax (#397). It replaces none o
 **Broke / Fixed:** nothing.
 
 **Measurements:** none. The eight blocks of stage 4 have their arguments, passed the identity question and are unplayed.
+
+### [2027-01-01] Stage 4: Empyrean I meets the external criterion for the default
+
+**Built:** the results and evidence of stage 4, in `docs/engineering/investigations/2027-01-01-default-network-assessment-results/`.
+
+**Decisions Made:**
+- The owner authorized stage 4 without `h512_s8_a`, and, if it passed, the three matches that section 5 of the plan asks for. Their registration is #657.
+- The external criterion is the comparison of Empyrean I with Classical on 50 shared openings against chess22k. It is met. The scores against the other engines are a calibration and decide nothing.
+- Classical stays the default. The external games were played with the vector module on, so they say nothing about a plain `java -jar`.
+
+**Broke / Fixed:** nothing. One of 181 host samples was disturbed by work in the repository during a block, which stayed inside its limit.
+
+**Measurements:**
+- On the shared openings Empyrean I scores 65.0 percent and Classical 8.0, a difference of 0.570 per game (0.470 to 0.671).
+- Empyrean I, 300 games each: 58.0 percent against chess22k 1.14, 56.3 against Stockfish 4, 16.5 against Stockfish 8. Classical, 100 games each: 8.0 percent against chess22k 1.14, 60.5 against Carballo 1.8.
+- The older builds had 59.5 (Empyrean I) and 9 percent (Classical) against chess22k, and 53 percent against Carballo (Classical).
+- No loss on time, stall, lost connection or illegal move in 1,100 games. A second count with its own code agrees.
