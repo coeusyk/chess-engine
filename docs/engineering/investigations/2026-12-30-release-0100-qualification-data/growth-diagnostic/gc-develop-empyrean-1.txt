@@ -1,0 +1,77 @@
+[0.005s][debug][gc,heap] Minimum heap 8388608  Initial heap 524288000  Maximum heap 8367636480
+[0.005s][info ][gc     ] Using G1
+[0.281s][debug][gc,heap] GC(0) Heap before GC invocations=0 (full 0):
+[0.281s][debug][gc,heap] GC(0)  garbage-first heap   total 512000K, used 90112K [0x000000060d400000, 0x0000000800000000)
+[0.281s][debug][gc,heap] GC(0)   region size 4096K, 6 young (24576K), 0 survivors (0K)
+[0.281s][debug][gc,heap] GC(0)  Metaspace       used 8365K, committed 8576K, reserved 1114112K
+[0.281s][debug][gc,heap] GC(0)   class space    used 881K, committed 960K, reserved 1048576K
+[0.285s][info ][gc,heap] GC(0) Eden regions: 6->0(5)
+[0.285s][info ][gc,heap] GC(0) Survivor regions: 0->1(1)
+[0.285s][info ][gc,heap] GC(0) Old regions: 0->1
+[0.285s][info ][gc,heap] GC(0) Humongous regions: 17->17
+[0.285s][debug][gc,heap] GC(0) Heap after GC invocations=1 (full 0):
+[0.285s][debug][gc,heap] GC(0)  garbage-first heap   total 512000K, used 77092K [0x000000060d400000, 0x0000000800000000)
+[0.285s][debug][gc,heap] GC(0)   region size 4096K, 1 young (4096K), 1 survivors (4096K)
+[0.285s][debug][gc,heap] GC(0)  Metaspace       used 8365K, committed 8576K, reserved 1114112K
+[0.285s][debug][gc,heap] GC(0)   class space    used 881K, committed 960K, reserved 1048576K
+[0.285s][info ][gc     ] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 90M->75M(500M) 4.385ms
+[0.342s][debug][gc,heap] GC(1) Heap before GC invocations=1 (full 0):
+[0.342s][debug][gc,heap] GC(1)  garbage-first heap   total 512000K, used 97572K [0x000000060d400000, 0x0000000800000000)
+[0.342s][debug][gc,heap] GC(1)   region size 4096K, 6 young (24576K), 1 survivors (4096K)
+[0.342s][debug][gc,heap] GC(1)  Metaspace       used 8826K, committed 9152K, reserved 1114112K
+[0.342s][debug][gc,heap] GC(1)   class space    used 915K, committed 1088K, reserved 1048576K
+[0.343s][info ][gc,heap] GC(1) Eden regions: 5->0(13)
+[0.343s][info ][gc,heap] GC(1) Survivor regions: 1->1(1)
+[0.343s][info ][gc,heap] GC(1) Old regions: 1->2
+[0.343s][info ][gc,heap] GC(1) Humongous regions: 17->17
+[0.343s][debug][gc,heap] GC(1) Heap after GC invocations=2 (full 0):
+[0.343s][debug][gc,heap] GC(1)  garbage-first heap   total 512000K, used 79258K [0x000000060d400000, 0x0000000800000000)
+[0.343s][debug][gc,heap] GC(1)   region size 4096K, 1 young (4096K), 1 survivors (4096K)
+[0.343s][debug][gc,heap] GC(1)  Metaspace       used 8826K, committed 9152K, reserved 1114112K
+[0.343s][debug][gc,heap] GC(1)   class space    used 915K, committed 1088K, reserved 1048576K
+[0.343s][info ][gc     ] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 95M->77M(500M) 1.533ms
+[0.386s][debug][gc,heap] GC(2) Heap before GC invocations=2 (full 0):
+[0.386s][debug][gc,heap] GC(2)  garbage-first heap   total 512000K, used 132506K [0x000000060d400000, 0x0000000800000000)
+[0.386s][debug][gc,heap] GC(2)   region size 4096K, 14 young (57344K), 1 survivors (4096K)
+[0.386s][debug][gc,heap] GC(2)  Metaspace       used 8851K, committed 9152K, reserved 1114112K
+[0.387s][debug][gc,heap] GC(2)   class space    used 916K, committed 1088K, reserved 1048576K
+[0.387s][info ][gc,heap] GC(2) Eden regions: 13->0(74)
+[0.387s][info ][gc,heap] GC(2) Survivor regions: 1->1(2)
+[0.387s][info ][gc,heap] GC(2) Old regions: 2->2
+[0.387s][info ][gc,heap] GC(2) Humongous regions: 17->17
+[0.387s][debug][gc,heap] GC(2) Heap after GC invocations=3 (full 0):
+[0.387s][debug][gc,heap] GC(2)  garbage-first heap   total 512000K, used 79201K [0x000000060d400000, 0x0000000800000000)
+[0.387s][debug][gc,heap] GC(2)   region size 4096K, 1 young (4096K), 1 survivors (4096K)
+[0.387s][debug][gc,heap] GC(2)  Metaspace       used 8851K, committed 9152K, reserved 1114112K
+[0.387s][debug][gc,heap] GC(2)   class space    used 916K, committed 1088K, reserved 1048576K
+[0.387s][info ][gc     ] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 129M->77M(500M) 0.696ms
+[137.040s][debug][gc,heap] GC(3) Heap before GC invocations=3 (full 0):
+[137.040s][debug][gc,heap] GC(3)  garbage-first heap   total 512000K, used 382305K [0x000000060d400000, 0x0000000800000000)
+[137.040s][debug][gc,heap] GC(3)   region size 4096K, 75 young (307200K), 1 survivors (4096K)
+[137.040s][debug][gc,heap] GC(3)  Metaspace       used 8923K, committed 9280K, reserved 1114112K
+[137.040s][debug][gc,heap] GC(3)   class space    used 917K, committed 1088K, reserved 1048576K
+[137.041s][info ][gc,heap] GC(3) Eden regions: 74->0(74)
+[137.041s][info ][gc,heap] GC(3) Survivor regions: 1->1(10)
+[137.041s][info ][gc,heap] GC(3) Old regions: 2->2
+[137.041s][info ][gc,heap] GC(3) Humongous regions: 17->17
+[137.041s][debug][gc,heap] GC(3) Heap after GC invocations=4 (full 0):
+[137.041s][debug][gc,heap] GC(3)  garbage-first heap   total 512000K, used 79189K [0x000000060d400000, 0x0000000800000000)
+[137.041s][debug][gc,heap] GC(3)   region size 4096K, 1 young (4096K), 1 survivors (4096K)
+[137.041s][debug][gc,heap] GC(3)  Metaspace       used 8923K, committed 9280K, reserved 1114112K
+[137.041s][debug][gc,heap] GC(3)   class space    used 917K, committed 1088K, reserved 1048576K
+[137.041s][info ][gc     ] GC(3) Pause Young (Normal) (G1 Evacuation Pause) 373M->77M(500M) 0.985ms
+[293.970s][debug][gc,heap] GC(4) Heap before GC invocations=4 (full 0):
+[293.970s][debug][gc,heap] GC(4)  garbage-first heap   total 512000K, used 382293K [0x000000060d400000, 0x0000000800000000)
+[293.971s][debug][gc,heap] GC(4)   region size 4096K, 75 young (307200K), 1 survivors (4096K)
+[293.971s][debug][gc,heap] GC(4)  Metaspace       used 8927K, committed 9280K, reserved 1114112K
+[293.971s][debug][gc,heap] GC(4)   class space    used 917K, committed 1088K, reserved 1048576K
+[293.971s][info ][gc,heap] GC(4) Eden regions: 74->0(74)
+[293.971s][info ][gc,heap] GC(4) Survivor regions: 1->1(10)
+[293.971s][info ][gc,heap] GC(4) Old regions: 2->2
+[293.971s][info ][gc,heap] GC(4) Humongous regions: 17->17
+[293.971s][debug][gc,heap] GC(4) Heap after GC invocations=5 (full 0):
+[293.971s][debug][gc,heap] GC(4)  garbage-first heap   total 512000K, used 78028K [0x000000060d400000, 0x0000000800000000)
+[293.971s][debug][gc,heap] GC(4)   region size 4096K, 1 young (4096K), 1 survivors (4096K)
+[293.971s][debug][gc,heap] GC(4)  Metaspace       used 8927K, committed 9280K, reserved 1114112K
+[293.971s][debug][gc,heap] GC(4)   class space    used 917K, committed 1088K, reserved 1048576K
+[293.971s][info ][gc     ] GC(4) Pause Young (Normal) (G1 Evacuation Pause) 373M->76M(500M) 0.785ms

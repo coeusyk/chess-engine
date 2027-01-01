@@ -1754,6 +1754,52 @@ Ripgrep with its default settings, for `alphaBeta`, `lateMoveReduction`, `NnueEv
 
 Checks of the combined state: the full Maven suite (1,728 tests), the search regression group and develop's CI pass. `--bench` and 82 fixed searches for each evaluator equal those of `c6a06c81` in every score, node count, line and move.
 
+### [2026-12-30] v0.10.0 frozen, qualification fails at the played endgames
+
+**Built:**
+
+- The candidate is `80d662dc`, registration `e7f3d45e` (#632). Results are in `docs/engineering/investigations/2026-12-30-release-0100-qualification-results/`.
+
+**Decisions Made:**
+
+- Identities, CI and the tactical screen pass. The owner accepted the explanations of `mates-354` and `src-37`, which need no exception. `mates-123` with Empyrean I is recorded as a tactical deterioration without a proven preserved mate, and does not block.
+- The played endgames fail with both evaluators. The run stopped there, as the owner asked. By the registered rules the candidate is not released, and what follows is the owner's decision.
+- The README was made a landing page in #639. It changed `README.md` and `DESIGN.md` only, and the engine trees of develop and of the candidate are equal.
+
+**Measurements:**
+
+- Shortest mating moves 883 to 891 with Classical and 907 to 908 with Empyrean I, no significant difference. False mate reports went from one to none with each evaluator.
+- Won endgames converted: 8 to 6 of 9 with each evaluator, one fewer is allowed. `mate-kbbk` is lost with both, `queen-knight-pawn` with Classical and `imbalance-saavedra` with Empyrean I, each to the fifty-move rule. The causes are in the entry on the diagnosis below.
+
+### [2026-12-30] Backup checksums that do not verify, unresolved
+
+**Decisions Made:**
+
+- A check of the second-drive backup found 352 manifest entries that do not verify, and a fresh copy of it shows the same ones, so copying is not the cause. 270 name files that are absent. 82 name files with other content, 77 of them in `results/SHA256SUMS.study` of the direction study.
+- **The cause is not known and was not looked into.** The figures are those of the session that made the copy and were not repeated. The manifests stay as they are and nothing affected is deleted. It is taken up after the qualification of v0.10.0, which uses none of these files.
+
+### [2026-12-30] The endgame failures of v0.10.0 traced to two features, one of the four is a regression
+
+**Built:**
+
+- A lab that repeats the recorded games and plays random endings against exact tables, and diagnostic builds in separate worktrees. No engine change. The record is `docs/engineering/investigations/2026-12-30-endgame-regression-diagnosis.md`.
+
+**Decisions Made:**
+
+- None on the release. The failed check stands, and no exception was given.
+- Late quiet pruning (#588) and continuation history (#602) together cause all four failures. With both off the candidate searches the tree of v0.9.0.
+- Two bishops against a king is a real regression. The other three failures are older weaknesses, and random positions show no regression there.
+- A narrow correction for the regression exists and was tried as a prototype: both features stay off when the root of a search has a bare king and no pawns. It would not make the candidate pass, because the first move of `imbalance-rook-bishop` with Empyrean I stays wrong at 20,000,000 nodes.
+
+**Broke / Fixed:**
+
+- The results of the check named 10,000,000 nodes for the deep first move. The tool uses 20,000,000. Corrected in the results.
+
+**Measurements:**
+
+- Two bishops against a king, 120 starts: 39.5 plies with v0.9.0, 49.0 with the candidate, p = 0.0001. With the transposition table emptied before each search the difference is gone.
+- Prototype: 40 of 40 of these games equal v0.9.0 in every move, score and depth, and the bench equals the candidate with both evaluators.
+
 ### [2026-12-31] Kept table scores in bare-king endings, the rook ending of v0.10.0, and `h512_s8_a` on the current search (#632 / #640 / #641)
 
 **Built:** two corrections for the mate of a bare king, both as drafts. #640 switches late quiet pruning and the continuation history off at such roots. #641 sets aside scores of earlier searches that went deeper than a node asks for. Record: `docs/engineering/investigations/2026-12-31-retained-table-and-rook-ending.md`.
