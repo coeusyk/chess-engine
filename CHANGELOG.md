@@ -29,16 +29,16 @@ Search is the subject of this release: quiet moves are ordered with the moves be
 - **What the figures do not say.** They hold for these time controls, one thread and this host. They are no measure against other engines, at longer controls or with more threads, and no single change is credited with them. A was registered to show a gain. B and C were registered to exclude a loss, so their figures are estimates of one match each. That B is larger than A is no finding about time controls.
 - **Every game was replayed** from the records and the statistics were computed a second time by a separate script, with the same results.
 - **Played on the registered jar.** Commit `c09f9463`, SHA-256 `c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c`.
-- **It was the second candidate.** The first one lost more won endgames than allowed and was not released. The corrections are #641 and #643.
+- **It was the second candidate.** The first one lost more won endgames than allowed, and with Empyrean I also a drawn one by its first move at 20,000,000 nodes. It was not released. The corrections are #641 and #643.
 
 ### Search changes and their tests
 
-Each row is a comparison with the develop of its time at 5+0.05. The figures do not add up. A test that stops at its bound overstates the size on average. A screen that passes shows no large regression and no gain.
+Each row is a comparison with the develop of its time at 5+0.05. Intervals are two-sided 95 percent intervals. The figures do not add up. A test that stops at its bound overstates the size on average. A screen that passes shows no large regression and no gain.
 
 | Change | Empyrean I | Classical |
 |---|---|---|
 | Quiet moves that would be reduced are skipped when the static value is not above alpha (#588) | SPRT [0, 10] accepted, 4,082 games, +9.8 (+1.9 to +17.7) | SPRT [-10, 0] accepted, 1,650 games, +8.4 (-4.7 to +21.6) |
-| Continuation history in the order of quiet moves (#602) | SPRT [0, 10] accepted, 1,149 games, +21.8 (+7.1 to +36.6) | SPRT [-10, 0] accepted, 411 games, +50.2 (+23.5 to +77.6), a check against a loss |
+| Continuation history in the order of quiet moves (#602) | SPRT [0, 10] accepted, 1,149 games, +21.8 (+7.1 to +36.6) | SPRT [-10, 0] accepted, 411 games, +50.2 (+23.5 to +77.6), a check against a loss. The qualification stays failed under one condition, `mates-801`, and the owner accepted the change by exception |
 | A move that failed high is played when the clock cuts the iteration (#609) | screen passed, 2,000 games, +16.2, standard error 5.8 | not screened |
 | A search that is cut before any result answers with the first move of its own ordering (#608) | screen passed, 2,000 games, +4.3, standard error 5.6 | not screened |
 | Skipped moves are searched before a node claims to be mated (#584) | screen passed, 2,000 games, +5.7, standard error 5.6 | screen passed, 1,000 games, -11.1, standard error 8.3 |
@@ -46,17 +46,18 @@ Each row is a comparison with the develop of its time at 5+0.05. The figures do 
 
 ### Endgames
 
-- **Mates against a bare king.** With the table kept between moves, scores of earlier searches led Vex around in circles. They are set aside and replaced when the root is such an ending (#641). `mate-kbbk` of the played endgames takes 35 plies instead of 45 in v0.9.0.
-- **Rook and bishop against rook with Empyrean I.** Classical scores this ending when the search starts in it, and the table is emptied when a game enters or leaves it (#643). In 40 drawn starts against Stockfish 19 Vex held 37 instead of 20. The preregistered diagnostic on single moves had failed (+3.3 points, 95 percent interval -0.1 to 6.8), and the owner included the change on the evidence of the games. The ending comes up in about one game of 200.
+- **Mates against a bare king.** With the table kept between moves, scores of earlier searches led Vex around in circles. They are set aside and replaced when the root is such an ending (#641). Mates with two bishops or a rook became shorter than in the first release candidate. Against v0.9.0 there is a single game, `mate-kbbk` in 35 plies instead of 45, which shows no general gain.
+- **Rook and bishop against rook with Empyrean I.** Classical scores this ending when the search starts in it, and the table is emptied when a game enters or leaves it (#643). In 40 drawn starts against Stockfish 19 Vex held 37 instead of 20. The preregistered diagnostic on single moves had failed (+3.3 points, 95 percent interval -0.1 to 6.8), and the owner included the change on exploratory evidence from the games. The ending comes up in about one game of 200.
 
 ### Syzygy tables
 
-- **`SyzygyPath` reads local tables** and keeps every root move that preserves the result under the fifty-move rule. The search chooses among them. Works with `searchmoves`, `go mate`, repetitions and castling rights (#626). Limits: no probe inside the search, no table score in the output, files of 2 GiB or more are skipped, and tables of 6 and 7 men were not tested. No match was played with tables.
+- **`SyzygyPath` reads local tables** and keeps every root move that preserves the result under the fifty-move rule. The search chooses among them. Works with `searchmoves`, `go mate`, repetitions and castling rights (#626). Limits: no probe inside the search, no table score in the output, files of 2 GiB or more are skipped, the checksum of a file is not read, and tables of 6 and 7 men were not tested. No match was played with tables. The decoder is a translation of Fathom (MIT, see `NOTICE`).
 - **Online answers at the root** (`SyzygyOnline`, off by default) no longer play an unsearched move when the server has no result, and they respect the halfmove clock (#619).
 
 ### Speed
 
 - The accumulator update of Empyrean I is one pass instead of two: 0.953 of the time for the same tree at depth 13 (#558).
+- Every move starts sooner, because a continued game is no longer replayed and a table is computed once (#631).
 - Time to depth 13 against v0.9.0, native Windows, 7 pairs: 0.94 with Classical and 0.80 with Empyrean I. The two versions search different trees, so this is no strength figure.
 
 ### Correctness and protocol
@@ -71,11 +72,13 @@ Each row is a comparison with the develop of its time at 5+0.05. The figures do 
 
 ### Costs and known defects
 
-- **Memory with Empyrean I.** At depth 13 with one thread and Hash 64 the median peak is 248.5 MiB against 233.4 in v0.9.0. In five-minute searches it holds about 11 MiB more, of which about 1 MiB is live data, and it does not grow. That suggests memory that Java keeps, but the cause is not established. Classical needs 7.5 MiB more, within the limit.
-- **Clocks without an increment and with lag.** With 10 to 20 ms of lag for each move, 4 to 14 games in each tested setting were lost on time. Use an increment.
-- **Mates.** Bishop and knight against a king was not mated within the fifty-move rule in any of 40 tested starts, by this version or the last. Some known mates in 4 to 6 are reported two to three depths later than in v0.9.0 (#588). `mates-801` is an accepted regression with Classical (#602), and Empyrean I still misses `mates-60` and plays a longer mate in `src-3` (#533).
+- **Memory with Empyrean I.** At depth 13 with one thread and Hash 64 the median peak is 248.5 MiB against 233.4 in v0.9.0. In five-minute searches it holds about 11 MiB more, of which about 1 MiB is live data, and it does not grow. That suggests memory that Java keeps, but the cause is not established. With four threads the peak was 19.2 MiB higher. Classical needs 7.5 MiB more, within the limit.
+- **Clocks without an increment and with lag.** With 10 to 20 ms of lag for each move, 4 to 14 of the 18 or 24 games in each tested setting were lost on time. Use an increment.
+- **Mates.** Bishop and knight against a king was not mated within the fifty-move rule in any of 40 tested starts. Some known mates in 4 to 6 are reported two to three depths later than before #588. `mates-801` is an accepted regression with Classical (#602), and Empyrean I still misses `mates-60` and plays a longer mate in `src-3` (#533).
 - **Speed exception.** The correction #584 missed the time limit of 1.05 with Empyrean I (1.061) against the version before it and was accepted by exception.
 - **Rook and bishop against rook** reads about -4 pawns for the defender also where it is drawn.
+- **Limits of a search.** `go depth N` ignores N when a clock is given as well.
+- **Stalemate and dead positions.** Quiescence does not see a stalemate with 9 or more pieces or every dead position, and null move and razoring can value a stalemate wrongly.
 - Open: #287, #477, #495 (partly corrected), #519, #533.
 
 ### Not included
