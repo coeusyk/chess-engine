@@ -50,7 +50,7 @@ A match is not repeated, extended or pooled because of its result. For broken ru
 | Sign | How | Applies to |
 |---|---|---|
 | The engine says so | its line "NNUE runs without the vector module" comes from the module list of the running JVM | both sides, before and after the match. Classical is switched to the network after its search, outside any game |
-| The class is not loaded | `jcmd` lists `jdk.incubator.vector.Vector` when a process has loaded it. The vector code cannot run without it | both sides before and after the match, and all 12 playing processes twice during the match |
+| The class is not loaded | `jcmd` lists `jdk.incubator.vector.Vector` when a process has loaded it. The vector code cannot run without it | both sides before and after the match, and in the two SPRT matches all 12 playing processes twice during the match. In `long` the engines' own lines during the match stand in for that |
 | Speed | nodes per second of the network in a search of 3 seconds, with and without the module | reported, decides nothing |
 
 Before and after the match each side is also started the other way round, so every sign is seen in both states. A match whose vector check did not pass is HELD. The two looks at the playing processes take a few milliseconds of each and hit both sides alike.

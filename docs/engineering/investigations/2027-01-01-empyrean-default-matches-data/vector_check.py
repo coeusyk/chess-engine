@@ -15,6 +15,7 @@ Exit 0: as expected. 1: not. The last line starts with "vector check: PASS" or "
 import json
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -43,6 +44,8 @@ def jcmd(jdk, pid):
 def look(block, options, network, jdk):
     """The three signs for one start."""
     p = ec.launch(block)
+    end = threading.Timer(120, p.kill)  # an engine that stays silent ends here, and the check fails
+    end.start()
 
     def until(prefix, sent):
         p.stdin.write(sent)
@@ -64,6 +67,7 @@ def look(block, options, network, jdk):
         return {"evaluator": ec.own_evaluator(options), "says_without": any(SAYS in x for x in said), "network_loaded": any("NNUE network sha256" in x for x in said),
                 "class_loaded_in_own_search": own, "class_loaded_with_network": jcmd(jdk, p.pid)[p.pid], "network_nps": nps[-1] if nps else None}
     finally:
+        end.cancel()
         p.stdin.close()
         p.wait(30)
 
@@ -110,11 +114,10 @@ def live(match, jdk, module):
     for wait in (10, 30):
         time.sleep(wait)
         running, loaded = processes(), jcmd(jdk, 0)
-        rows = [{"module_in_arguments": MODULE[1] in a, "class_loaded": loaded.get(pid)} for pid, a in running.items()]
-        state = {"engines": len(rows), "module_in_arguments": sum(r["module_in_arguments"] for r in rows), "class_loaded": sum(bool(r["class_loaded"]) for r in rows),
-                 "not_answered": sum(r["class_loaded"] is None for r in rows)}
+        asked = [pid for pid in running if pid in loaded]  # an engine that ends between the two lists answers in one only
+        state = {"engines": len(asked), "module_in_arguments": sum(MODULE[1] in running[pid] for pid in asked), "class_loaded": sum(loaded[pid] for pid in asked)}
         report.append(state)
-        ok &= (state["engines"], state["not_answered"]) == (ENGINES, 0) and state["module_in_arguments"] == (ENGINES if module else 0)
+        ok &= state["engines"] >= ENGINES and state["module_in_arguments"] == (state["engines"] if module else 0)
         ok &= state["class_loaded"] >= ENGINES // 2 if module else state["class_loaded"] == 0
     return verdict(ok, report)
 

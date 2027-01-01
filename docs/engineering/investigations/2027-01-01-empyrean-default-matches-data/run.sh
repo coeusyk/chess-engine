@@ -13,7 +13,7 @@ data=docs/engineering/investigations/2027-01-01-empyrean-default-matches-data as
 
 if [ "$what" = prepare ]; then
   set -e
-  root=$(git rev-parse --show-toplevel) run=$2 base=$3; cd "$root"
+  root=$(git rev-parse --show-toplevel) run=$(realpath -m "$2") base=$(realpath "$3"); cd "$root"
   [ ! -e "$run" ] || { echo "$run exists" >&2; exit 2; }
   [ -z "$(git status --porcelain)" ] || { echo "the checkout has changes that are not committed" >&2; exit 2; }
   tag=6f3edc0646d6a135f6de2bc9c64c24a968e891a1 registration=$(git rev-parse HEAD)
@@ -31,7 +31,8 @@ if [ "$what" = prepare ]; then
     VEX_RUN_DIR="$(wslpath -w "$run")" VEX_MATCH_NAME=$name WSLENV="VEX_RUN_DIR:VEX_MATCH_NAME:JAVA:CUTECHESS" "$VEX_PWSH" -NoProfile -File "$(wslpath -w "$run/launch.ps1")" -Prepare \
       < /dev/null > "$run/$name/prepare.txt" 2>&1 || { echo "FAILED: $name"; tail -5 "$run/$name/prepare.txt"; exit 1; }
   done
-  cd "$run"; find . -path ./repo -prune -o -type f ! -name SHA256SUMS -print | sort | xargs sha256sum > SHA256SUMS; bash verify_run.sh
+  # sprt.ps1 writes its record of the network again after the match, so that file is no part of the prepared folder.
+  cd "$run"; find . -path ./repo -prune -o -type f ! -name SHA256SUMS ! -name '*.provenance.json' -print | sort | xargs sha256sum > SHA256SUMS; bash verify_run.sh
   echo "ready: registration $registration, $(wc -l < SHA256SUMS) files"; exit 0
 fi
 
@@ -86,9 +87,12 @@ fi
 
 [ "$what" = judge ] || { echo "play or judge?" >&2; exit 2; }
 [ -e "$ops/exit.txt" ] || { echo "$name has not ended" >&2; exit 2; }
+[ "${3:-}" = inside ] || exec flock -s -w 3600 "$VEX_LOCK" bash "$0" judge "$name" inside
 if [ -s "$ops/verdict.txt" ] && ! { grep -q '^HELD' "$ops/verdict.txt" && [ -s "$ops/cause.txt" ]; }; then cat "$ops/verdict.txt"; grep -qE '^(HELD|VOID)' "$ops/verdict.txt" && exit 3; exit 0; fi
-if [ -e "$m/match.pgn" ] && [ ! -e "$ops/evaluator.txt" ]; then
+if [ -e "$m/match.pgn" ] && [ ! -s "$ops/verdict.txt" ]; then  # a judge that was interrupted starts its checks again
   # A wrong setting of this shell must not make a verdict. Nothing is written before these answer.
+  "$VEX_PWSH" -NoProfile -Command "\$ErrorActionPreference='Stop'; & '$VEX_PYTHON_WIN' --version; & '$JAVA_HOME_WIN\\bin\\java.exe' -version; exit \$LASTEXITCODE" < /dev/null > "$ops/tools.txt" 2>&1 \
+    || { echo "NO VERDICT: VEX_PWSH, VEX_PYTHON_WIN or JAVA_HOME_WIN is not set right" >&2; exit 2; }
   printf 'setoption name SyzygyPath value adjudication-tables\nisready\nquit\n' | "$STOCKFISH" | grep -q 'Found 145 WDL and 145 DTZ' || { echo "NO VERDICT: Stockfish does not find the tables" >&2; exit 2; }
   echo "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0  $STOCKFISH" | sha256sum -c --quiet && "$PY12" -c "import chess" || { echo "NO VERDICT: STOCKFISH or PY12 is not set right" >&2; exit 2; }
   case $name in

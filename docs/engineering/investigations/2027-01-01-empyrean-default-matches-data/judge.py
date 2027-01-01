@@ -28,18 +28,23 @@ MEANS = {"sprt-plain": {"H1": "Empyrean I is stronger than Classical in a plain 
                          "UNDECIDED": "no demonstrated gain within the cap or the limit of time. The step is not passed"}}
 
 
-def first_line(path):
+def last_line(path):
     return path.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-1] if path.exists() and path.stat().st_size else ""
 
 
+def vector(ops, *when):
+    """The vector checks of this match that have not passed."""
+    return [w for w in when if not last_line(ops / f"vector-{w}.txt").startswith("vector check: PASS")]
+
+
 def sprt(run, name, kind):
-    for when in ("before", "live", "after"):
-        if not first_line(run / f"{name}-ops" / f"vector-{when}.txt").startswith("vector check: PASS"):
-            code, text = matches.sprt(run, name, CAPS[kind])
-            return (code, text) if code else (3, matches.held(run / f"{name}-ops", f"the vector check {when} the match has not passed"))
     code, text = matches.sprt(run, name, CAPS[kind])
+    if code:
+        return code, text
+    if missing := vector(run / f"{name}-ops", "before", "live", "after"):
+        return 3, matches.held(run / f"{name}-ops", f"the vector check has not passed: {', '.join(missing)}")
     word = text.split(":")[0]
-    return (code, text) if code else (0, f"{word}: {MEANS[kind][word]}. {text[text.index('{'):] if '{' in text else ''}".strip())
+    return 0, f"{word}: {MEANS[kind][word]}. {text[text.index('{'):] if '{' in text else ''}".strip()
 
 
 def players(text):
@@ -73,6 +78,8 @@ def long(run, name):
     stopped = (ops / "stop-requested.txt").exists()
     if matches.disturbed(ops):
         return 3, "VOID: the host was disturbed"
+    if missing := vector(ops, "before", "after"):
+        return 3, matches.held(ops, f"the vector check has not passed: {', '.join(missing)}")
     if stopped:
         return 0, f"UNDECIDED: the limit of 4 hours came before game {CAPS['long']}. The step is not passed"
     if state.state != mv.COMPLETE_CAP or state.complete_pairs != CAPS["long"] // 2:
@@ -108,7 +115,7 @@ def check():
                 good + [line("NEW", 2, "setoption name Threads value 4", ">")], good + [line("NEW", 0, "info string NNUE runs without the vector module and is slower")], good[1:]):
         assert players("\n".join(bad)), bad
 
-    def made_up(results, late=0, quiet=True, stop=False, who=True):
+    def made_up(results, late=0, quiet=True, stop=False, who=True, vector_after=True):
         """A long match of 50 openings with the given points of NEW in each game."""
         run = Path(tempfile.mkdtemp())
         m, ops = run / "long", run / "long-ops"
@@ -129,13 +136,15 @@ def check():
         (ops / "evidence.sha256").write_text("".join(f"{hashlib.sha256((m / f).read_bytes()).hexdigest()}  {f}\n" for f in ("match.log", "match.pgn")))
         (ops / "exit.txt").write_text("0")
         (ops / "evaluator.txt").write_text("evaluator check: PASS" if who else "evaluator check: FAIL")
+        (ops / "vector-before.txt").write_text("vector check: PASS\n")
+        (ops / "vector-after.txt").write_text(f"vector check: {'PASS' if vector_after else 'FAIL'}\n")
         (ops / "host.json").write_text(json.dumps({"valid": quiet}))
         if stop:
             (ops / "stop-requested.txt").write_text("limit")
         return verdict(run, "long")
     even, lost = [1, 0] * 50, ([0, 0, 0, 1] * 25)
     for made, want in ((made_up(even), (0, "PASS")), (made_up([1, 1, 1, 0] * 25), (0, "PASS")), (made_up(lost), (0, "FAIL")), (made_up([0, 1] + even[2:], late=1), (0, "FAIL")),
-                       (made_up(even, quiet=False), (3, "VOID")), (made_up(even, who=False), (3, "HELD")), (made_up(even[:60]), (3, "HELD")), (made_up(even[:60], stop=True), (0, "UNDECIDED"))):
+                       (made_up(even, quiet=False), (3, "VOID")), (made_up(even, who=False), (3, "HELD")), (made_up(even, vector_after=False), (3, "HELD")), (made_up(even[:60]), (3, "HELD")), (made_up(even[:60], stop=True), (0, "UNDECIDED"))):
         assert (made[0], made[1].split(":")[0]) == want, (made, want)
     assert '"wins": 50' in made_up(even)[1] and '"score": 0.25' in made_up(lost)[1]
     print("known answers: all right")
