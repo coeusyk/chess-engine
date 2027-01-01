@@ -83,6 +83,10 @@
     search feature off. They are placed between --add-modules and -jar. Default: none, and then the argument array is
     unchanged. OldJvmArgs applies to the Old engine.
 
+.PARAMETER NoVectorModule
+    Optional, opt-in: start both engines without --add-modules jdk.incubator.vector, as a plain java -jar does.
+    Default: off, and the argument array is unchanged.
+
 .PARAMETER NewNnueUuid
     Pinned network UUID when NewOptions selects NNUE. OldNnueUuid applies to OldOptions.
 
@@ -132,6 +136,7 @@ param(
     [string]$OldEngineDir = "",
     [string[]]$NewJvmArgs = @(),
     [string[]]$OldJvmArgs = @(),
+    [switch]$NoVectorModule,
     [string]$NewNnueUuid = "",
     [string]$NewNnueSha256 = "",
     [string]$OldNnueUuid = "",
@@ -318,6 +323,10 @@ if ($openingsArgs.Count -gt 0) {
 if ($Seed -ge 0) {
     $ccArgs += @("-srand", "$Seed")
     Write-Host "Opening seed: $Seed"
+}
+if ($NoVectorModule) {
+    $ccArgs = @($ccArgs | Where-Object { $_ -cne 'arg=--add-modules' -and $_ -cne 'arg=jdk.incubator.vector' })
+    Write-Host 'Vector module: off for both engines'
 }
 
 if ($PrepareOnly -and [string]::IsNullOrWhiteSpace($ArgumentManifestPath)) {

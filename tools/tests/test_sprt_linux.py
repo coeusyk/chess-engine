@@ -929,6 +929,16 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
                 self.assertEqual(ps["Executable"], linux["Executable"])
                 self.assertEqual(ps["Arguments"], linux["Arguments"])
 
+    def test_no_vector_module_takes_the_module_from_both_engines_and_nothing_else(self):
+        manifests = {}
+        for name, extra in (("with", []), ("without", ["-NoVectorModule"])):
+            done, path = self.ps_manifest(extra, f"ps-{name}.json")
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            manifests[name] = self.load(path)["Arguments"]
+        module = ["arg=--add-modules", "arg=jdk.incubator.vector"]
+        self.assertEqual([t for t in manifests["with"] if t in module], module * 2)
+        self.assertEqual(manifests["without"], [t for t in manifests["with"] if t not in module])
+
     def test_powershell_nnue_uses_the_exact_arguments_and_rejects_bad_pins(self):
         ws = self.ws
         shutil.copyfile(ROOT / "tools/nnue_preflight.py", ws.dir / "nnue_preflight.py")
