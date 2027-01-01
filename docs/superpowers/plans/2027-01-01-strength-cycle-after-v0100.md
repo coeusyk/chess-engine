@@ -2,7 +2,7 @@
 
 **Phase:** 26, NNUE Qualification and Default Adoption (`dev-entries/phase-26.md`).
 
-**Status:** the direction, the four stages and the rules of section 4 are approved (2027-01-01, section 8). The start of every stage is a separate approval. Stages 1 and 2 were approved and run on 2027-01-01, with the results in `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md`. `h512_s8_a` passed stage 1 and missed a memory ceiling in stage 2, so its assessment has ended and stage 3 is not played. The owner's decision on the measured memory is open. No registered game, no training and no engine change so far. The state of each stage is in #653.
+**Status:** the direction, the four stages and the rules of section 4 are approved (2027-01-01, section 8). The start of every stage is a separate approval. Stages 1 and 2 were approved and run on 2027-01-01, with the results in `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md`. `h512_s8_a` passed stage 1 and missed a memory ceiling in stage 2, so its assessment has ended and stage 3 is not played. The owner accepted the measured memory on 2027-01-01. The next step is stage 4 without `h512_s8_a`, which needs its own approval. No registered game, no training and no engine change so far. The state of each stage is in #653.
 
 **Objective:** the strongest practical Vex for a user who downloads it and changes nothing.
 

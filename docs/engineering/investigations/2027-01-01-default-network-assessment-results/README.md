@@ -6,7 +6,7 @@ The rules are in [the plan](../../../superpowers/plans/2027-01-01-strength-cycle
 |---|---|---|
 | 1, screening | both networks pass | stage 2 |
 | 2, native session | **`h512_s8_a` misses the memory ceiling with four threads.** Empyrean I keeps every limit | the assessment of `h512_s8_a` ends, and Empyrean I stays the bundled network |
-| Owner's decision on the measured memory | open | no game before it |
+| Owner's decision on the measured memory | all three figures accepted, 2027-01-01 | stage 4 without `h512_s8_a` is the next step. It has not been started and needs its own approval |
 
 ## Stage 2, native session, 2027-01-01
 
@@ -72,13 +72,17 @@ Medians in MiB, of 7 rounds with one thread and 5 with four. "Room" is 5 percent
 
 The evaluators search different trees, so these are averages over different positions. The session measures memory with four threads and no speed, so it says nothing about how speed scales with threads.
 
-### Decisions that are open
+### Decisions of the owner, 2027-01-01
 
-Report `b8c160fb6072217d4838db6a381671735c85fb9b95bbb6725e07aa23cbddca1a`. An acceptance is for this report alone and moves no anchor.
+All three are accepted, for report `b8c160fb6072217d4838db6a381671735c85fb9b95bbb6725e07aa23cbddca1a` and its measured configurations alone. They move no anchor, raise no later allowance and waive no absolute limit.
 
 1. Classical of v0.10.0: 12.4 MiB above its anchor with four threads and the module.
 2. Empyrean I of v0.10.0: 17.1, 18.6 and 20.3 MiB above its anchor in three configurations.
-3. Empyrean I as the default: up to 72.9 MiB above Classical.
+3. Empyrean I as a possible default: up to 72.9 MiB above Classical. This does not make it the default.
+
+The failure of `h512_s8_a` is accepted as registered. The network file (SHA-256 `31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585`) and its evidence are kept for possible later research. The cause of its memory use with several threads and the vector module is not established.
+
+`native/acceptance.txt` in the run folder has these decisions in the form that `decide.py` reads (SHA-256 `81b1dc9b5266c78e6f11aab5750701d763491f7e07479a11ebec228b29433ad8`). Its answer is `RUN stage 4 without h512_s8_a`.
 
 ### The void session and the host
 

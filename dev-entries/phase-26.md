@@ -34,9 +34,9 @@ Replacing the network and adopting a default are two questions with separate gat
 | Rehearsal of the native tooling | first run failed, second run passed, both 2027-01-01 | section 4.10 of the plan, entries below |
 | Stage 1, screening | closed 2027-01-01. Both networks pass | #653, #655, `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md` |
 | Stage 2, native session | run on 2027-01-01. `h512_s8_a` misses the memory ceiling with four threads, and its assessment ends. Empyrean I keeps every limit | the same |
-| The owner's decision on the memory of Classical and Empyrean I | open | the same |
+| The owner's decision on the memory of Classical and Empyrean I | all three figures accepted, 2027-01-01 | the same |
 | Stage 3, match of the networks | not played, because `h512_s8_a` is out | #653 |
-| Stage 4, external campaign without `h512_s8_a` | not started, needs its own approval | #653 |
+| Stage 4, external campaign without `h512_s8_a`, 1,100 games | prepared, not started, needs its own approval and a host that passes its checks | #653 |
 | Default evaluator: match without the vector module, distribution | proposed in section 5 of the plan, not authorized | #653 |
 
 The external campaign also serves #414 under Parallax (#397). It replaces none of the results recorded there.
@@ -148,3 +148,16 @@ The external campaign also serves #414 under Parallax (#397). It replaces none o
 - Above the anchors of v0.9.0: Classical by 12.4 MiB with four threads and the module (room 10.0). Empyrean I by 17.1, 18.6 and 20.3 MiB in three of four configurations (room 11.7, 12.5 and 10.0).
 - Empyrean I needs up to 72.9 MiB more than Classical. Without the module it searches 0.41 of Classical's moves per second, with it 0.96. This is a diagnostic.
 - Session 2: 20 minutes, 0 of 35 host samples disturbed.
+
+### [2027-01-01] The measured memory is accepted, and the path of Empyrean I to the default
+
+**Built:** nothing. The decisions are in the results folder and in the run folder.
+
+**Decisions Made:**
+- The owner accepted the memory of Classical and of Empyrean I above their anchors of v0.9.0, and that of Empyrean I above Classical as a possible default. This holds for the measured configurations of one report. It moves no anchor, raises no later allowance and waives no absolute limit.
+- The owner accepted the failure of `h512_s8_a`. Its current assessment has ended and stage 3 is skipped. The network and its evidence are kept. The high memory with several threads and the vector module is recorded as an anomaly without an established cause, and it is not investigated in this phase for now.
+- What is left for Empyrean I as the default: stage 4 (900 games with Empyrean I and 200 with Classical against external engines), then the checks of section 5 of the plan, among them a match without the vector module and the distribution. None of it is authorized yet.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none. The eight blocks of stage 4 have their arguments, passed the identity question and are unplayed.
