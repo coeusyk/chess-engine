@@ -4,6 +4,9 @@
 """
 import hashlib
 import json
+import os
+import re
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -158,7 +161,28 @@ def whole_campaign():
                 raise AssertionError("a valid block was replaced")
 
 
+def players():
+    """The command of the identity check for every match, from verdict.sh itself. The first rehearsal had one network on both sides, which that check refuses."""
+    here = Path(__file__).resolve().parent
+    H, E = (next(x.split()[0] for x in (here / "identities.SHA256SUMS").read_text().splitlines() if x.endswith(f)) for f in ("  h512_s8_a.nnue", "  empyrean-1.nnue"))
+    want = {"sprt": {"NEW": H, "OLD": E}, "sprt-2": {"NEW": H, "OLD": E}, "rehearsal-match": {"NEW": E}, "rehearsal-stop": {"NEW": E}, "rehearsal-block": {"": E}}
+    for name, profile, *_ in m.blocks(True):
+        want[name] = want[name + "-2"] = {} if profile.endswith("classical") else {"": H if "h512" in profile else E}
+    with tempfile.TemporaryDirectory() as folder:
+        run = Path(folder)
+        (run / "verdict.sh").write_bytes((here / "verdict.sh").read_bytes())
+        (run / "pwsh").write_text('#!/bin/bash\necho "${@: -1}"\n')
+        (run / "pwsh").chmod(0o755)
+        for name, pins in want.items():
+            out = subprocess.run(["bash", "verdict.sh", name, "preflight"], cwd=run, capture_output=True, text=True, check=True,
+                                 env=dict(os.environ, VEX_PWSH=str(run / "pwsh"), VEX_PYTHON_WIN="python", JAVA_HOME_WIN="java")).stdout
+            assert "--preflight-only" in out and f"--manifest {name}/arguments.json" in out, out
+            assert dict(re.findall(r"--network-sha256 (?:(\w+)=)?([0-9a-f]{64})", out)) == pins, (name, out)
+            assert len(set(pins.values())) == len(pins), f"{name}: both sides have one network"
+
+
 if __name__ == "__main__":
+    players()
     causes()
     external_blocks()
     network_match()
