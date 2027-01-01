@@ -1,6 +1,8 @@
 # Strength cycle after v0.10.0: strategy and registration of the first batch
 
-**Status:** the direction, the four stages and the rules of section 4 are approved (2027-01-01, section 8). The start of every stage is a separate approval and has not been given. **Nothing has been launched:** no search of the fresh suite, no game, no training, no engine change.
+**Phase:** 26, NNUE Qualification and Default Adoption (`dev-entries/phase-26.md`).
+
+**Status:** the direction, the four stages and the rules of section 4 are approved (2027-01-01, section 8). The start of every stage is a separate approval and has not been given. **No stage has been launched:** no search of the fresh suite, no registered game, no training, no engine change. The state of each stage is in #653.
 
 **Objective:** the strongest practical Vex for a user who downloads it and changes nothing.
 
@@ -399,7 +401,9 @@ bash prepare_matches.sh; bash rehearsal.sh
 | Both sides played Empyrean I. `evaluator_check.py` refuses two sides with one network, because nothing tells them apart. The stand-in of that check had accepted it | no, the registered sides have different networks | Empyrean I against Classical, and the question is asked before the first game |
 | The run folder had only the 20 endings of the memory session. The check of adjudications needs every ending of 3 to 5 men and stopped at the first game that ended in another one | **yes, stage 3.** A finished match would have stayed HELD | the 290 verified files are part of the run folder. `verdict.sh` judges nothing until the Windows Stockfish finds them |
 
-`rehearsal-stop` and `rehearsal-block` have not run. No rule, limit, suite, opening or registered argument changed. The evidence of the first run is kept in its own folder, and a second run needs the owner's word.
+`rehearsal-stop` and `rehearsal-block` did not run. No rule, limit, suite, opening or registered argument changed. The evidence of the first run is kept in its own folder, and the run stays recorded as failed.
+
+**Second run, 2027-01-01, from the repaired tooling (#652) in a new folder: passed.** It took 23 minutes, and every check of the table above was met. The watcher ended `rehearsal-stop` at its limit, the block against Carballo 1.8 was valid, and `decide.py` took all three verdicts over.
 
 ## 5. After the batch: the default
 
@@ -483,7 +487,7 @@ What would order them: a clear gain of `h512_s8_a` in stages 3 and 4 speaks for 
 **Open, each by itself**
 
 1. The merge of the registration. Done on 2027-01-01 (#651).
-2. The rehearsal of section 4.10. The first run was approved and failed. The merge of its repairs and a second run are open.
+2. The rehearsal of section 4.10. Done on 2027-01-01: the first run failed, its repairs were merged (#652), and the second run passed.
 3. The start of each stage. Stage 1 needs the registration on GitHub and no rehearsal. Stages 2 to 4 follow the rehearsal.
 4. After stage 2: accept or refuse the measured memory where it is above an anchor, and the additional memory of each network as the default. For Empyrean I about 15 MiB above its anchor are expected.
 5. After the batch: the default, the match without vector support, the other steps of section 5, and the download with a bundled runtime. No packaging work is authorized.
@@ -506,8 +510,7 @@ What would order them: a clear gain of `h512_s8_a` in stages 3 and 4 speaks for 
   - stage 1, the loop of stage 4 and the rehearsal of section 4.10 ran from start to end with stand-ins for every program that searches or plays, including an interruption, a tablebase outage, an unresolved mate report, void and held runs, and a match that the watcher has to stop
   - the screening driver searched six positions of the old suite, with Empyrean I's file in the place of `h512_s8_a`
   - the new definition of "solved" was applied to the saved rows of v0.10.0
-- **Rehearsal, 2027-01-01:** the native session passed and one match ended by itself. Two faults of the tooling stopped it there, and section 4.10 has both
-- **Not done:** a match that the watcher stops, and a block against an outside engine, on Windows with these scripts
+- **Rehearsal, 2027-01-01:** the first run failed on two faults of the tooling, and the second run passed. Section 4.10 has both
 - **Independent review, 2027-01-01:** two fresh, read-only reviewers (Opus 5.6 and Gemini, both at high effort) got the rules, the evidence and the tooling without this plan. The Gemini line took part in earlier work on Empyrean, so its independence is limited. Both found the statistics and the equality of the sides right. What they found wrong, and what was done:
 
 | Finding | By | Done |

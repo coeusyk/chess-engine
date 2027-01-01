@@ -1,6 +1,6 @@
 # Dev Entries - Miscellaneous / Cross-Phase
 
-The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/phase-25.md` on 2026-12-21. Older documents that cite this file for them mean that one, and their line numbers refer to this file as it was at the time.
+The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/phase-25.md` on 2026-12-21. Older documents that cite this file for them mean that one, and their line numbers refer to this file as it was at the time. The two entries of 2027-01-01 about the assessment of a default network moved to `dev-entries/phase-26.md` on the same day.
 
 ### [2026-03-22] Repo Hygiene — Ignore IDE/Container Metadata in Both Repositories
 
@@ -1918,46 +1918,3 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 **Measurements:**
 - Downloaded without a login, all five files answer and have the checksums of the draft. The jar has SHA-256 `c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c`, as qualified.
 - The tag `v0.10.0` points to master `6f3edc06`, as before the publication. The card and all links of the release notes load, and so do the release links of the README.
-
-### [2027-01-01] Assessment of a default network: registration prepared, nothing run
-
-**Built:** the plan `docs/superpowers/plans/2027-01-01-strength-cycle-after-v0100.md`, and the suite, openings, scripts and checks in `docs/engineering/investigations/2027-01-01-default-network-assessment-data/`. `tools/external_match.py` has profiles for the three evaluators of v0.10.0 and an option for the order of the openings.
-
-**Decisions Made:**
-- Which network Vex ships and which evaluator is the default are two questions with separate gates. `h512_s8_a` is assessed first. If it fails, Empyrean I can still become the default.
-- The owner approved the direction, the four stages and the rules: 1.5 percent for the aggregate, 1.0 percent for short mates, at most three severe misses that the comparator does not share, 320 and 368 MiB, fixed anchors of v0.9.0. Moves per second are a diagnostic. Every stage still needs its own start.
-- If `h512_s8_a` is stronger and only Empyrean I qualifies as a default candidate, Empyrean I is preferred as the single bundled network, once it completes the remaining checks.
-- A mate counts when the move played gives it. Every move is recorded as proved, refuted, adjudicated by Stockfish 19 or unresolved. An adjudication is the finding of a finite search and no proof, so the verdict is also printed with the proved moves alone. Counting open proofs as misses was dropped, because 34 of the 39 one-sided positions of the old suite were open proofs.
-- Correctness is one gate for both questions. Unresolved is no pass and stops every game.
-- A failed run is repeated only after a demonstrated failure outside the engine. An unknown cause stays HELD until there is evidence or the owner decides.
-- The owner accepts or refuses the measured memory before any game, so that no score can influence it. An acceptance is for one report. It moves no anchor.
-- A rehearsal of the native scripts with released configurations and unrelated openings is prepared and not launched.
-- A match without the vector module is needed before a default, because the README starts Vex with plain `java -jar`. It is proposed and not authorized.
-
-**Broke / Fixed:**
-- The first draw of the fresh suite left out every earlier pawn structure and with that most sparse endings. It was discarded before any search and drawn again with a near-duplicate rule.
-- The review found broken runs without a next step, a tablebase outage that would have counted against the network, and a time limit that skipped the check of who played. All are repaired and have tests.
-- A focused review of the corrections found three ways to lose a fault of `h512_s8_a`. The endgame tool calls a crash, an illegal move and a tablebase outage all "unresolved", so the first two could have been replayed as an outage. A good second native session could have erased a fault of the first. External blocks could have started before their stage. All three are closed, and made-up runs cover them.
-
-**Measurements:**
-- Fresh suite: 1,500 mates, none among 4,436,554 used positions, the training file or the three holdout files.
-- Saved rows of v0.10.0 on the old suite under the new definition: Classical solves 1,018 of 1,050, Empyrean I 1,028. Only Classical 8, only Empyrean I 18.
-- No search of the fresh suite, no search of `h512_s8_a`, no game and no training took place.
-
-### [2027-01-01] Assessment of a default network: the first rehearsal failed on its tooling
-
-**Built:** repairs of the run folder, `verdict.sh`, `prepare_matches.sh` and the rehearsal match, all in `docs/engineering/investigations/2027-01-01-default-network-assessment-data/`.
-
-**Decisions Made:**
-- The identity check of every match is asked before its first game whether it can tell the sides apart. The alternative was a check of the rehearsal alone, which would leave 30 registered matches to find out after their last game.
-- The rehearsal match is now Empyrean I against Classical. A repair of the check itself was not considered further, because two sides with one network really cannot be told apart.
-- All tables of 3 to 5 men are copied into the run folder. A path to the existing set was not used, because the Windows Stockfish finds no tables under a Linux path and goes on without them.
-
-**Broke / Fixed:**
-- The rehearsal match had Empyrean I on both sides, which `evaluator_check.py` refuses. A stand-in had hidden this.
-- The run folder had 20 endings of the 145 that the check of adjudications needs. Stage 3 would have been HELD after a finished match.
-
-**Measurements:**
-- First rehearsal: 14 minutes, native session passed, 24 of 24 games finished, no fault in the log, no disturbed host sample, no process left. Verdict HELD.
-- The same games with all tables: 12 adjudicated results, all confirmed, and the totals of the log are met (7 wins, 5 losses, 12 draws).
-- No rule, limit, suite or opening changed. A second run needs the owner's word.
