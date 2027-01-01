@@ -107,7 +107,7 @@ def verdict(first, again, short, sparse=frozenset()):
         count = lambda records: {k: sum(r["how"] == k for r in records) for k in KINDS}  # noqa: E731
         out[e] = {"solved": sum(solved(e, i, False, SOLVED) for i in ids), "solved_short": sum(solved(e, i, False, SOLVED) for i in short),
                   "solved_short_after_10M": sum(solved(e, i, True, SOLVED) for i in short),
-                  "moves_by_settlement": {"first_search": count(first[e].values()), "short_after_10M": count(last[i] for i in short)},
+                  "moves_by_settlement": {"first_search": count(first[e].values()), "short_after_10M": count([last[i] for i in short])},  # a list, because count() goes through it once for every kind
                   "severe": [i for i in severe(e, SOLVED) if i in short], "severe_longer_mates_reported_only": [i for i in severe(e, SOLVED) if i not in short],
                   "correctness": correctness([*first[e].values(), *again[e].values()])}
     few = {"all": sorted(sparse), "short": sorted(short & sparse)}
@@ -341,6 +341,8 @@ def check():
     for how, counts in (("unresolved", (1, 1)), ("adjudicated", (0, 0))):                                           # the same treatment of both sides
         both = case({net: [7, 9], "classical": [8, 9]}, first={(e, i): record(how) for e, i in ((net, 7), (net, 9), ("classical", 8), ("classical", 9))})[net]
         assert (both["rules"]["aggregate"]["classical_only"], both["rules"]["aggregate"]["network_only"]) == counts and both["moves_by_settlement"]["first_search"][how] == 2
+        settled = both["moves_by_settlement"]                                                                       # every position is counted once, under its own kind
+        assert sum(settled["first_search"].values()) == 1500 and sum(settled["short_after_10M"].values()) == 1000 and settled["short_after_10M"][how] == (2 if how == "adjudicated" else 0), settled
         alone = both["proved_moves_alone_reported_only"]
         assert alone["rules"]["aggregate"]["classical_only"] == 1 and alone["verdicts_that_change"] == []
     rest = {(net, i): record("adjudicated") for i in range(1000, 1030)}

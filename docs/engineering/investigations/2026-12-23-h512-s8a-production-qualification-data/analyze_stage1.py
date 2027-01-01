@@ -14,6 +14,8 @@ import collections
 import json
 import math
 import sys
+import tempfile
+import types
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -95,12 +97,16 @@ def tactics(rows, research, table, severity=None):
 
 
 def severity(tactics_file, research_file, table, stockfish, out):
-    """Does the network's move at 10,000,000 nodes still win by force? Stockfish 19 at 10,000,000 nodes answers for the position after it."""
-    rows, research = read(tactics_file), read(research_file)
+    """Does the network's move at 10,000,000 nodes still win by force? Stockfish 19 at 10,000,000 nodes answers for the position after it. A position that is proven
+    unreachable decides nothing and is not asked: Stockfish 19 ends itself on mates-438, which has too many pieces for White."""
+    rows, research, kind = read(tactics_file), read(research_file), classes(table)
     policy = load("policy", HERE.parent / "2026-12-20-empyrean-1-adoption-policies-data" / "policy_effect.py")
     again = {r["id"]: r for r in research if r["eval"] == "nnue"}
     result = {}
     for i in gate(rows, research, lambda i: True)["short_still_missed"]:
+        if kind[i] != "blocking":
+            result[i] = {"move": again[i]["bestmove"], "network_score": [again[i]["kind"], again[i]["value"]], "not_asked": kind[i], "severe": None}
+            continue
         after = policy.stockfish_after(stockfish, again[i]["fen"], again[i]["bestmove"])
         kept = after.get("result") == "checkmate on the board" or (after.get("score") is not None and after["score"][0] == "mate" and after["score"][1] < 0)
         result[i] = {"move": again[i]["bestmove"], "network_score": [again[i]["kind"], again[i]["value"]], "stockfish_after": after, "severe": not kept}
@@ -144,6 +150,20 @@ def check(table):
     assert names(c) == {"mates-60", "src-3"} and c["positions"] == 1069
     assert collections.Counter(kind.values()) == {"blocking": 1069, "diagnostic": 1}
     assert at_least(5, 5) == 1 / 32 and at_least(0, 7) == 1.0
+    # Candidate C missed mates-438 too. A referee that refuses it, as Stockfish 19 does, must not be asked about it, and is asked about every other one.
+    asked = []
+    with tempfile.TemporaryDirectory() as folder:
+        files = [Path(folder) / f for f in ("rows", "research", "out")]
+        for file, content in zip(files, (rows, research)):
+            file.write_text("\n".join(map(json.dumps, content)))
+        global load
+        real, load = load, lambda name, path: types.SimpleNamespace(stockfish_after=lambda exe, fen, move: asked.append(fen) or {"score": ("cp", -500)})
+        try:
+            s = severity(files[0], files[1], table, None, files[2])
+        finally:
+            load = real
+    assert len(asked) == 2 and {"-".join(i.split("-")[:2]): r["severe"] for i, r in s.items()} == {"mates-438": None, "mates-60": True, "src-3": True}
+    assert tactics(rows, research, table, s)["severe"] == c["short_still_missed"]
     return "known answers ok"
 
 

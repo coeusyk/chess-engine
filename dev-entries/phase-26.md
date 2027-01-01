@@ -32,7 +32,7 @@ Replacing the network and adopting a default are two questions with separate gat
 | Registration of the assessment | merged 2027-01-01 as `8e76218b` | #651 |
 | Repairs after the first rehearsal | merged 2027-01-01 as `73db4751` | #652 |
 | Rehearsal of the native tooling | first run failed, second run passed, both 2027-01-01 | section 4.10 of the plan, entries below |
-| Stage 1, screening | not started, needs the owner's approval | #653 |
+| Stage 1, screening | run on 2027-01-01. Both networks pass. The first part needs the repaired analysis script before it is formally closed | #653, `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md` |
 | Stages 2 to 4: native session, match of the networks, external campaign | not started, each needs its own approval | #653 |
 | Default evaluator: match without the vector module, distribution | proposed in section 5 of the plan, not authorized | #653 |
 
@@ -105,3 +105,24 @@ The external campaign also serves #414 under Parallax (#397). It replaces none o
 - Second rehearsal: 23 minutes, every check of section 4.10 passed. Session PASS. `rehearsal-match` ended by itself after 24 games. `rehearsal-stop` was ended by the watcher at its limit of 60 seconds, after 19 games. `rehearsal-block` was valid with 12 games against Carballo 1.8. No fault in any log, no disturbed host sample, and no process was left.
 - Free host memory was 12,671 MiB before the start and fell to 7,692 MiB during the first match. The floor of 8,192 MiB applies to the start of a match.
 - The scores of the rehearsal are thrown away. No search of the fresh suite, no search of `h512_s8_a`, no registered match and no training took place.
+
+### [2027-01-01] Stage 1: both networks pass the screening, one step of the analysis crashed
+
+**Built:** the results in `docs/engineering/investigations/2027-01-01-default-network-assessment-results/`, and two repairs of analysis scripts, each with a test that failed before it.
+
+**Decisions Made:**
+- The part with the registered suite stopped at its last step. The other three parts do not depend on it and were run as registered.
+- The rows of that part were kept and not searched again. The repaired script judged a copy of them. The run folder keeps the part as unfinished until the repair is merged.
+- The repair leaves positions out that decide nothing by the rule of 2026-12-23. Catching the crash was not chosen, because it would also hide a failure on a position that decides.
+- Nothing was tuned or repeated.
+
+**Broke / Fixed:**
+- `analyze_stage1.py severity` asked Stockfish 19 about `mates-438`. Stockfish refuses that position, because White has more pieces than a game allows, and ends itself. The position was classed `diagnostic` in December. It had not come up then, because `h512_s8_a` found that mate at 10,000,000 moves in the older build.
+- `screening.py` printed zero for all but the first kind of settlement of the short mates. No rule reads that table.
+
+**Measurements:**
+- Fresh suite, solved of 1,500: Classical 1,468, Empyrean I 1,478, `h512_s8_a` 1,478. Upper limit of the loss against Classical: -0.19 and -0.07 percent, limit 1.5. On the 1,000 short mates 0.45 and 0.43 percent, limit 1.0. No severe miss by any evaluator there. No verdict changes when only proved moves count.
+- Correctness: `pass` for all three. No illegal move, no false mate report, no open report and no search without an answer in 4,610 searches.
+- Registered suite: `h512_s8_a` finds 778 of 1,049 known mates, Classical 732. One deciding short mate is missed (`mirror-4`), and its move still wins by force.
+- Four threads: 50 searches, no failure. Played endgames: 7 of 9 wins and 9 of 9 draws, against Classical's 7 and 8.
+- 51 minutes in all. The next step by `decide.py`, on the copy with the repaired verdict, is stage 2.
