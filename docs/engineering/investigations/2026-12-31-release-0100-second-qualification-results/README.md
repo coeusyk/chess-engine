@@ -53,7 +53,7 @@ Made on 2026-12-31, after the result was known. It covers the peak memory with E
 **Two departures from the first registration were looked at again before going on.** Both are in the text of the registration, which was committed at 14:24:37 UTC. The first step started at 14:34:08.
 
 - *Native steps from an idle session instead of closed ones.* The quiet check passed before the memory session. During it the load was at most 0.23 (limit 0.5) and the host processor at most 27 percent (limit 70).
-- *Two further checks that a plan had named are not registered.* The first registration did not have them either. Sections 2 to 6 of the two documents differ in one added sentence on explanations and in two links, and the table of steps is the same.
+- *Two further checks that a plan had named are not registered.* The first registration did not have them either. Sections 2 to 6 of the two documents differ in one added passage on explanations and in two links, and the table of steps is the same.
 
 ## Matches
 
@@ -71,7 +71,7 @@ The bounds are one-sided 95 percent bounds from the opening pairs. `verify_match
 | Losses on time, crashes, stalls, illegal moves | 0 | 0 | 0 |
 | Disturbed host samples | 0 of 150 | 0 of 314 | 0 of 145 |
 
-The second computation gives the same figures for all three.
+The second computation gives the same figures for all three. So does a third one, by a reader without part in the work (Claude Sonnet 5.6, high effort), who wrote their own code, compared the settings, seeds and hashes with the registration, and found the verdicts right.
 
 **What the matches answer and what they do not.** A asked for a gain and shows one. B and C asked whether a loss can be excluded, and it can. Their estimates lie far above zero, but a gain was not their registered question. All three are self-play against v0.9.0 with one thread and Hash 16 on one host. The difference between A and B is no finding about time controls, because each is one match. Nothing here is a rating against other engines, or a result for more threads, longer controls or tables.
 
@@ -79,7 +79,7 @@ The second computation gives the same figures for all three.
 
 **B, first attempt, void.** The owner asked to stop the match while its preflight ran. The first stop ended the runner and cut the reading of the processor load short, and the match script went on and opened its first games. It was then ended with the registered stop, 17 seconds after the preflight. **Six games had started and none had finished.** The stop had no technical cause in either engine, and there was no score. The folder was renamed to `B-void-1`, and its records are in `match-B-void-1/`. The owner approved a replay from the beginning with the registered artifacts, settings, openings and seed. Its arguments were equal to those of the first attempt.
 
-**B, replay, and C.** Both ran without interruption on 2027-01-01. Before each of them the run folder was compared with its hashes, and the check for a quiet host passed.
+**B, replay, and C.** Both ran without interruption in the night to 2027-01-01, B from 21:07 to 23:59 UTC and C after it. Before each of them the run folder was compared with its hashes, and the check for a quiet host passed.
 
 ## Played endgames
 
