@@ -1815,3 +1815,19 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 - Retained heap with Empyrean I: 71.7 MiB against 70.6 to 70.8, no growth in five minutes.
 - Played endgames: 7 of 9 wins with both evaluators against 8, draws 8 against 8 with Classical and 9 against 8 with Empyrean I, all first moves right. This check had failed the first candidate.
 - Tactical screen: 2,140 searches of each build equal those of the first run.
+
+### [2027-01-01] The second v0.10.0 candidate passes its matches (#644)
+
+**Built:** the rest of the qualification of `c09f9463`: root tables, clock, time to depth and matches A, B and C. Results: `docs/engineering/investigations/2026-12-31-release-0100-second-qualification-results/README.md`.
+
+**Decisions Made:**
+- The candidate meets every registered requirement except the peak memory with Empyrean I, which stays failed under the exception of the owner. The release is open for the owner.
+
+**Broke / Fixed:**
+- The first attempt of match B is void. The owner asked to stop it during the preflight, and the stop ended the runner but not the match script, which opened six games. None finished. Stopping a match means ending its own cutechess process by the registered stop, and not its runner.
+
+**Measurements:** against v0.9.0, one thread, native Windows, one-sided 95 percent bounds
+- A, Classical, 5+0.05, 2,000 games: +48.6 Elo (+38.4 to +58.8).
+- B, Classical, 20+0.2, 1,000 games: +79.5 Elo (+66.1 to +93.0).
+- C, Empyrean I, 5+0.05, 2,000 games: +67.2 Elo (+57.9 to +76.5).
+- Time to depth 13: 0.936 with Classical and 0.802 with Empyrean I, different trees.

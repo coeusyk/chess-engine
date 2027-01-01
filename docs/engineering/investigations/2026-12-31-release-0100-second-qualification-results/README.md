@@ -2,7 +2,7 @@
 
 Candidate `c09f94633f968105ed5928c070fc5430258b3693`, registration `26ea77f64e7af3397f4a910c8cc5b784aafa3b11`, reference v0.9.0. The rules are in [v0.10.0-readiness-2.md](../../../releases/v0.10.0-readiness-2.md) at the registration.
 
-**State: the peak memory with Empyrean I missed its limit on 2026-12-31, and the run stopped there. The owner then made an exception for this one figure, and the run goes on.** The check stays recorded as failed, and its limit is unchanged. The session was valid and is not measured again.
+**Verdict, 2027-01-01: the candidate meets every registered requirement except one. The peak memory with Empyrean I failed its limit, and the owner made an exception for that one figure.** All three matches pass. By the rules the candidate may be released. Only the owner releases.
 
 | Check | Result | Class |
 |---|---|---|
@@ -13,13 +13,13 @@ Candidate `c09f94633f968105ed5928c070fc5430258b3693`, registration `26ea77f64e7a
 | Start-up | -1.5 ms with Classical, +3.0 ms with Empyrean I, limit 300 | pass |
 | Growth of the retained heap | below 0.001 MiB in all eight runs, limit 5. No category to explain | pass |
 | Peak memory, Classical | +7.5 MiB, limit 10 | pass |
-| **Peak memory, Empyrean I** | **+15.1 MiB, limit 10** | **fail** |
+| **Peak memory, Empyrean I** | **+15.1 MiB, limit 10** | **fail**, exception of the owner |
 | Root tables, 40 files | 0 of the checks failed. With tables all 1,010 positions keep their exact result, with both evaluators | pass |
 | Clock without an increment | 48 games at 10+0, none lost on time | pass |
 | Time to depth 13, median of 7 pairs | 0.936 of v0.9.0 with Classical, 0.802 with Empyrean I. The builds search different trees | reported, never binding |
 | **Match A**, Classical, 2,000 games at 5+0.05 | **+48.6 Elo, bounds +38.4 and +58.8** | **pass**, stronger than v0.9.0 |
-| Match B, Classical, 1,000 games at 20+0.2 | first attempt void, see below | not finished |
-| Match C, Empyrean I, 2,000 games at 5+0.05 | not started | |
+| **Match B**, Classical, 1,000 games at 20+0.2 | **+79.5 Elo, bounds +66.1 and +93.0** | **pass**, a loss of 20 Elo is excluded |
+| **Match C**, Empyrean I, 2,000 games at 5+0.05 | **+67.2 Elo, bounds +57.9 and +76.5** | **pass**, a loss of 15 Elo is excluded |
 
 ## Peak memory
 
@@ -59,9 +59,27 @@ Made on 2026-12-31, after the result was known. It covers the peak memory with E
 
 The bounds are one-sided 95 percent bounds from the opening pairs. `verify_match.py` computes each result again from the PGN alone, with every game replayed, and shares no code with the judge.
 
+| | A | B | C |
+|---|---:|---:|---:|
+| Evaluator of both sides, time control | Classical, 5+0.05 | Classical, 20+0.2 | Empyrean I, 5+0.05 |
+| Wins, draws, losses of the candidate | 794, 690, 516 | 392, 441, 167 | 759, 864, 377 |
+| Score | 0.5695 | 0.6125 | 0.5955 |
+| Elo, standard error | +48.61, 6.19 | +79.53, 8.16 | +67.19, 5.66 |
+| Bounds | +38.43, +58.79 | +66.12, +92.95 | +57.87, +76.50 |
+| Score as White and as Black | 0.5655, 0.5735 | 0.6170, 0.6080 | 0.5985, 0.5925 |
+| Games ended by adjudication | 1,374 | 635 | 1,253 |
+| Losses on time, crashes, stalls, illegal moves | 0 | 0 | 0 |
+| Disturbed host samples | 0 of 150 | 0 of 314 | 0 of 145 |
+
+The second computation gives the same figures for all three.
+
+**What the matches answer and what they do not.** A asked for a gain and shows one. B and C asked whether a loss can be excluded, and it can. Their estimates lie far above zero, but a gain was not their registered question. All three are self-play against v0.9.0 with one thread and Hash 16 on one host. The difference between A and B is no finding about time controls, because each is one match. Nothing here is a rating against other engines, or a result for more threads, longer controls or tables.
+
 **A, Classical, 5+0.05.** 794 wins, 690 draws and 516 losses in 2,000 games, a score of 0.5695, +48.61 Elo with a standard error of 6.19. No game was lost on time and there was no crash, stall or illegal move. None of 150 host samples was disturbed. The second computation gives the same figures. NEW scores 56.5 percent as White and 57.4 as Black. The owner followed the live log during the match. The session that ran it did not read the score before the verdict.
 
-**B, first attempt, void.** The owner asked to stop the match while its preflight ran. The first stop ended the runner and cut the reading of the processor load short, and the match script went on and opened its first games. It was then ended with the registered stop, 17 seconds after the preflight. **Six games had started and none had finished.** The stop had no technical cause in either engine, and there was no score. The folder was renamed to `B-void-1`, and its records are in `match-B-void-1/`. The owner approved a replay from the beginning with the registered artifacts, settings, openings and seed.
+**B, first attempt, void.** The owner asked to stop the match while its preflight ran. The first stop ended the runner and cut the reading of the processor load short, and the match script went on and opened its first games. It was then ended with the registered stop, 17 seconds after the preflight. **Six games had started and none had finished.** The stop had no technical cause in either engine, and there was no score. The folder was renamed to `B-void-1`, and its records are in `match-B-void-1/`. The owner approved a replay from the beginning with the registered artifacts, settings, openings and seed. Its arguments were equal to those of the first attempt.
+
+**B, replay, and C.** Both ran without interruption on 2027-01-01. Before each of them the run folder was compared with its hashes, and the check for a quiet host passed.
 
 ## Played endgames
 
@@ -74,6 +92,15 @@ The bounds are one-sided 95 percent bounds from the opening pairs. `verify_match
 - `mate-kbbk`, which the first candidate lost, is won in 35 plies against 45 for v0.9.0, with both evaluators.
 - `imbalance-rook-bishop` is held with Empyrean I. v0.9.0 loses it.
 - Both builds lose `mate-knbk`. The candidate also loses the win in `queen-knight-pawn` with Classical and in `imbalance-saavedra` with Empyrean I, as the first candidate did.
+
+## Limitations
+
+- The cause of the additional memory with Empyrean I is not established.
+- One thread was played in all matches. Four threads were only checked for faults.
+- The tables were checked as a feature, and no match used them. Tables of 6 and 7 men were not run.
+- The native steps ran beside an idle session and not with every session closed, as section 9 of the registration says.
+- The jar was built on Linux. The registration asks that the jar of the release workflow is compared with it entry by entry. That can only be done after the tag.
+- The known defects are those of section 8 of the registration.
 
 ## Tactical screen
 

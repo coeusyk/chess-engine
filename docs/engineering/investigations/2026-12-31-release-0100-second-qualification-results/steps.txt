@@ -30,3 +30,13 @@
 2026-12-31T19:39:11Z note: the owner followed the live log of match A. The session did not read it before the verdict
 2026-12-31T19:39:11Z match-B start
 2026-12-31T21:06:24Z match B attempt 1 void: stopped at the word of the owner, 6 games started, 0 finished. Folder renamed to B-void-1. Replay approved by the owner
+2026-12-31T21:07:26Z prepare-B start
+2026-12-31T21:07:27Z prepare-B end, status 0
+2026-12-31T21:07:36Z match-B start
+2026-12-31T23:59:42Z match-B end, status 0
+2026-12-31T23:59:42Z judge-B start
+2026-12-31T23:59:45Z judge-B end, status 0
+2027-01-01T00:00:28Z match-C start
+2027-01-01T01:21:32Z match-C end, status 0
+2027-01-01T01:21:32Z judge-C start
+2027-01-01T01:21:35Z judge-C end, status 0
