@@ -1,0 +1,212 @@
+{
+  "summary": {
+    "jar_sha256": "c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c",
+    "rounds": 3,
+    "without_peak_mib_median": 267.9,
+    "without_ms_median": 864.0,
+    "with_peak_mib_median": 248.2,
+    "with_ms_median": 862.0
+  },
+  "variants": [
+    {
+      "name": "without",
+      "jvm": [
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "new.jar"
+      ],
+      "commands": [
+        "setoption name StrictNnue value true",
+        "setoption name EvalFile value empyrean-1.nnue",
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13"
+    },
+    {
+      "name": "with",
+      "jvm": [
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "new.jar"
+      ],
+      "commands": [
+        "setoption name SyzygyPath value tables",
+        "setoption name StrictNnue value true",
+        "setoption name EvalFile value empyrean-1.nnue",
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13"
+    }
+  ],
+  "records": [
+    {
+      "round": 1,
+      "variant": "without",
+      "ms": 963,
+      "peak_bytes": 287141888,
+      "peak_mib": 273.8,
+      "ws_end_mib": 267.6,
+      "private_end_mib": 666.0,
+      "samples": [
+        [
+          125,
+          55.9,
+          607.4
+        ],
+        [
+          722,
+          266.4,
+          665.6
+        ],
+        [
+          833,
+          257.2,
+          655.5
+        ],
+        [
+          944,
+          266.2,
+          664.8
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 1,
+      "variant": "with",
+      "ms": 862,
+      "peak_bytes": 260227072,
+      "peak_mib": 248.2,
+      "ws_end_mib": 232.5,
+      "private_end_mib": 658.0,
+      "samples": [
+        [
+          103,
+          53.5,
+          606.4
+        ],
+        [
+          733,
+          241.5,
+          668.2
+        ],
+        [
+          844,
+          238.9,
+          665.4
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "with",
+      "ms": 858,
+      "peak_bytes": 260567040,
+      "peak_mib": 248.5,
+      "ws_end_mib": 233.2,
+      "private_end_mib": 655.1,
+      "samples": [
+        [
+          103,
+          53.8,
+          606.7
+        ],
+        [
+          736,
+          241.4,
+          664.3
+        ],
+        [
+          846,
+          233.2,
+          655.2
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "without",
+      "ms": 847,
+      "peak_bytes": 280870912,
+      "peak_mib": 267.9,
+      "ws_end_mib": 252.7,
+      "private_end_mib": 651.0,
+      "samples": [
+        [
+          112,
+          54.6,
+          607.1
+        ],
+        [
+          709,
+          257.1,
+          656.6
+        ],
+        [
+          820,
+          263.8,
+          663.6
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "without",
+      "ms": 864,
+      "peak_bytes": 261287936,
+      "peak_mib": 249.2,
+      "ws_end_mib": 242.9,
+      "private_end_mib": 670.3,
+      "samples": [
+        [
+          110,
+          53.6,
+          606.4
+        ],
+        [
+          726,
+          243.4,
+          669.8
+        ],
+        [
+          837,
+          241.6,
+          669.0
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "with",
+      "ms": 867,
+      "peak_bytes": 260186112,
+      "peak_mib": 248.1,
+      "ws_end_mib": 231.4,
+      "private_end_mib": 657.3,
+      "samples": [
+        [
+          114,
+          55.6,
+          608.7
+        ],
+        [
+          743,
+          239.9,
+          666.6
+        ],
+        [
+          854,
+          231.4,
+          657.4
+        ]
+      ],
+      "output": null
+    }
+  ]
+}

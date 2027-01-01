@@ -1799,3 +1799,81 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 
 - Two bishops against a king, 120 starts: 39.5 plies with v0.9.0, 49.0 with the candidate, p = 0.0001. With the transposition table emptied before each search the difference is gone.
 - Prototype: 40 of 40 of these games equal v0.9.0 in every move, score and depth, and the bench equals the candidate with both evaluators.
+
+### [2026-12-31] Kept table scores in bare-king endings, the rook ending of v0.10.0, and `h512_s8_a` on the current search (#632 / #640 / #641)
+
+**Built:** two corrections for the mate of a bare king, both as drafts. #640 switches late quiet pruning and the continuation history off at such roots. #641 sets aside scores of earlier searches that went deeper than a node asks for. Record: `docs/engineering/investigations/2026-12-31-retained-table-and-rook-ending.md`.
+
+**Decisions Made:** none. Open for the owner:
+- Which of the two corrections is taken. The record recommends #641.
+- How the first move of `imbalance-rook-bishop` with Empyrean I is handled. It still blocks v0.10.0.
+- Whether `h512_s8_a` gets a new registered screen on the next candidate.
+
+**Broke / Fixed:**
+- One of two predictions about the mechanism was not tested, because its script failed. The queue logged the failure as a success, and a waiting script hung on the missing file.
+- The first hypothesis about the mechanism failed its test. The one that replaced it was written down before its own test and held.
+
+**Measurements:**
+- Held out, 160 mates with two bishops: 43.3 plies for the candidate, 37.0 for #640, 32.8 for #641. Difference -4.19 (-6.18 to -2.19), against a limit of -4 and -2.
+- Rook against rook and bishop at 20,000,000 nodes, saving moves of 300: Empyrean I 264, Classical 284, `h512_s8_a` 260. In four other endings Classical is not better, and in rook and pawn against rook it is worse by 7 points.
+- 58 percent of the decided positions of that class in the training data are labelled below 100 cp for the winner.
+- `h512_s8_a`, stage 1 as a diagnostic: `mates-60` found, `mirror-4` missed, played endgames 7 of 9 wins and 9 of 9 draws against 7 and 8 for Classical.
+
+### [2026-12-31] #641 corrected, and Classical's score for rook and bishop against rook (#632 / #640 / #641)
+
+**Built:** the correction of the storing in #641, and a change that lets Classical score rook and bishop against rook for a network when the search starts there. Record: `docs/engineering/investigations/2026-12-31-rook-bishop-classical-score.md`. Plan and proposal for the next candidate: `docs/superpowers/plans/2026-12-31-release-candidate-readiness.md`.
+
+**Decisions Made** by the owner:
+- #641 is taken in place of #640 and merged as `79b04c58`, after a narrow third review of its last correction. #640 is closed.
+- Empyrean I stays the optional network of v0.10.0 and Classical the default. `h512_s8_a` is qualified after the release, as a possible replacement and not as a second network.
+- The confirmation on 900 new positions is not started.
+- The change for rook and bishop against rook is included and merged with #643 as `c09f9463`, although its preregistered primary diagnostic failed. That is a departure from the rule that was to select it, on evidence from games that was not predicted. The alternatives were the confirmation and leaving it out. It is no exception from a gate of the qualification.
+- Second candidate for v0.10.0: develop `c09f9463`, qualified from the start under a fresh registration. The first candidate `80d662dc` and its failed result stay as they are.
+
+**Broke / Fixed:**
+- #641 set old deep entries aside and left them in the table, where they refused new results. It cost 2 to 4.6 plies of depth on a warm table. The tests had planted entries too old to show it.
+- The first form of the change made Empyrean I refuse saving captures into the ending, because Classical calls the drawn ending lost. The final form acts only from a root inside it.
+- The change switched the evaluator without emptying the table, against #259. A ponder search could carry scores out of the ending.
+- Defended games were scored wrongly twice, by an attacker that gave its rook away and by a repetition that was only possible. All were played again.
+- `lane.sh` lost exit codes, and its wait had no end. Both are repaired and tested in `lane_test.sh`.
+- One jar held a class of a deliberately wrong version, because a restored source had an older time stamp. A comparison that had to be equal showed it after two minutes.
+
+**Measurements:**
+- Mates with the corrected #641 against #640, known starts: two bishops -4.8 plies (-6.7 to -2.8), rook -2.1, queen -2.0, no win lost.
+- Saving moves of 300 at 20,000,000 nodes with the change: 280 against 270 with Empyrean I, +3.3 points (-0.1 to 6.8), 283 against 273 with `h512_s8_a`.
+- Draws held against Stockfish 19: 37 of 40 against 20 with Empyrean I, 38 against 24 with `h512_s8_a`, 56 of 60 against 27 in games that enter the ending.
+- The ending comes up in 0.54 percent of 64,346 recorded games. The change is worth about half an Elo.
+- Processor time of the bench on WSL: 0.99 to 1.00 of the candidate, equal nodes.
+
+### [2026-12-31] The second v0.10.0 candidate misses the memory limit with Empyrean I (#632 / #641 / #643 / #644)
+
+**Built:** develop `c09f9463` with #641 and #643, a registration of its own (`26ea77f6`), and the qualification up to the memory session. Results: `docs/engineering/investigations/2026-12-31-release-0100-second-qualification-results/README.md`.
+
+**Decisions Made:**
+- The run stopped at the first missed limit, as registered. The session was valid, so it is not measured again.
+- The owner made an exception for this figure alone, so that the remaining checks and matches run on the same candidate. The check stays failed and the limit unchanged. The alternative was a search for the cause, a third candidate and a full qualification, which the practical impact does not justify. The cause remains unestablished.
+
+**Broke / Fixed:**
+- The first registration asked for closed Claude sessions, and the draft of the second replaced that by a check that three native steps did not have. The independent reader found it, and the check is now made before every native step.
+
+**Measurements:**
+- Peak working set with Empyrean I, depth 13, one thread: 248.5 MiB against 233.4, +15.1 where 10 are allowed. With Classical +7.5.
+- Retained heap with Empyrean I: 71.7 MiB against 70.6 to 70.8, no growth in five minutes.
+- Played endgames: 7 of 9 wins with both evaluators against 8, draws 8 against 8 with Classical and 9 against 8 with Empyrean I, all first moves right. This check had failed the first candidate.
+- Tactical screen: 2,140 searches of each build equal those of the first run.
+
+### [2027-01-01] The second v0.10.0 candidate passes its matches (#644)
+
+**Built:** the rest of the qualification of `c09f9463`: root tables, clock, time to depth and matches A, B and C. Results: `docs/engineering/investigations/2026-12-31-release-0100-second-qualification-results/README.md`.
+
+**Decisions Made:**
+- The candidate meets every registered requirement except the peak memory with Empyrean I, which stays failed under the exception of the owner. The release is open for the owner.
+
+**Broke / Fixed:**
+- The first attempt of match B is void. The owner asked to stop it during the preflight, and the stop ended the runner but not the match script, which opened six games. None finished. Stopping a match means ending its own cutechess process by the registered stop, and not its runner.
+
+**Measurements:** against v0.9.0, one thread, native Windows, one-sided 95 percent bounds
+- A, Classical, 5+0.05, 2,000 games: +48.6 Elo (+38.4 to +58.8).
+- B, Classical, 20+0.2, 1,000 games: +79.5 Elo (+66.1 to +93.0).
+- C, Empyrean I, 5+0.05, 2,000 games: +67.2 Elo (+57.9 to +76.5).
+- Time to depth 13: 0.936 with Classical and 0.802 with Empyrean I, different trees.

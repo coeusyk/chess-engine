@@ -1,0 +1,101 @@
+{
+ "pass": false,
+ "limits": {
+  "classical start_up_ms_above_old": {
+   "value": -1.5,
+   "limit": 300,
+   "pass": true
+  },
+  "classical peak_mib_above_old": {
+   "value": 7.543,
+   "limit": 10.0,
+   "pass": true
+  },
+  "network start_up_ms_above_old": {
+   "value": 3.0,
+   "limit": 300,
+   "pass": true
+  },
+  "network peak_mib_above_old": {
+   "value": 15.102,
+   "limit": 10.0,
+   "pass": false
+  }
+ },
+ "reported_without_a_limit": {
+  "classical": {
+   "start_up_ms": {
+    "old": 239.5,
+    "new": 238.0
+   },
+   "depth_13_mib": {
+    "old": {
+     "peak_working_set": 171.7,
+     "private_at_end": 635.7
+    },
+    "new": {
+     "peak_working_set": 179.2,
+     "private_at_end": 644.4
+    }
+   },
+   "four_threads_mib": {
+    "old": {
+     "peak_working_set": 193.1,
+     "private_at_end": 644.2
+    },
+    "new": {
+     "peak_working_set": 204.0,
+     "private_at_end": 659.2
+    }
+   },
+   "tables_mib": {
+    "without": {
+     "peak_working_set": 179.9,
+     "private_at_end": 646.7
+    },
+    "with": {
+     "peak_working_set": 182.0,
+     "private_at_end": 641.3
+    }
+   },
+   "tables_cost_mib": 2.1
+  },
+  "network": {
+   "start_up_ms": {
+    "old": 315.5,
+    "new": 318.5
+   },
+   "depth_13_mib": {
+    "old": {
+     "peak_working_set": 233.4,
+     "private_at_end": 666.6
+    },
+    "new": {
+     "peak_working_set": 248.5,
+     "private_at_end": 667.4
+    }
+   },
+   "four_threads_mib": {
+    "old": {
+     "peak_working_set": 251.1,
+     "private_at_end": 668.2
+    },
+    "new": {
+     "peak_working_set": 270.3,
+     "private_at_end": 666.7
+    }
+   },
+   "tables_mib": {
+    "without": {
+     "peak_working_set": 267.9,
+     "private_at_end": 666.0
+    },
+    "with": {
+     "peak_working_set": 248.2,
+     "private_at_end": 657.3
+    }
+   },
+   "tables_cost_mib": -19.7
+  }
+ }
+}

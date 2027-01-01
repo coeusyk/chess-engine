@@ -1,0 +1,423 @@
+{
+ "pass": true,
+ "limit_mib": 5.0,
+ "to_explain": {},
+ "cases": {
+  "new-classical-r1": {
+   "retained_growth_mib": 0.000114,
+   "pass": true,
+   "to_explain": {},
+   "retained_mib": [
+    70.202,
+    70.202,
+    70.202,
+    70.202,
+    70.202
+   ],
+   "heap_committed_mib": [
+    500.0,
+    296.0,
+    280.0,
+    280.0,
+    280.0
+   ],
+   "working_set_mib": [
+    256.1,
+    264.8,
+    263.2,
+    263.3,
+    264.6
+   ],
+   "private_mib": [
+    635.1,
+    406.6,
+    389.3,
+    388.6,
+    390.8
+   ],
+   "native_outside_heap": [
+    131.7,
+    101.4,
+    100.8,
+    100.7,
+    100.7
+   ],
+   "private_not_accounted_for": [
+    3.5,
+    9.2,
+    8.6,
+    7.9,
+    10.1
+   ],
+   "largest_class_growth_bytes": {
+    "[Ljava.lang.Object;": 8,
+    "[J": 0,
+    "[S": 0
+   }
+  },
+  "new-classical-r2": {
+   "retained_growth_mib": 3.8e-05,
+   "pass": true,
+   "to_explain": {},
+   "retained_mib": [
+    70.212,
+    70.212,
+    70.212,
+    70.212,
+    70.212
+   ],
+   "heap_committed_mib": [
+    500.0,
+    268.0,
+    268.0,
+    268.0,
+    268.0
+   ],
+   "working_set_mib": [
+    237.6,
+    262.2,
+    262.8,
+    262.1,
+    263.8
+   ],
+   "private_mib": [
+    635.3,
+    376.5,
+    376.7,
+    375.6,
+    377.9
+   ],
+   "native_outside_heap": [
+    124.8,
+    100.6,
+    100.3,
+    100.3,
+    100.3
+   ],
+   "private_not_accounted_for": [
+    10.5,
+    8.0,
+    8.4,
+    7.3,
+    9.6
+   ],
+   "largest_class_growth_bytes": {
+    "[Ljava.lang.Object;": 8,
+    "[J": 0,
+    "[S": 0
+   }
+  },
+  "new-network-r1": {
+   "retained_growth_mib": -0.000237,
+   "pass": true,
+   "to_explain": {},
+   "retained_mib": [
+    71.723,
+    71.722,
+    71.723,
+    71.723,
+    71.722
+   ],
+   "heap_committed_mib": [
+    500.0,
+    308.0,
+    296.0,
+    296.0,
+    296.0
+   ],
+   "working_set_mib": [
+    288.8,
+    262.3,
+    263.8,
+    264.2,
+    264.3
+   ],
+   "private_mib": [
+    619.2,
+    422.6,
+    410.7,
+    410.3,
+    410.4
+   ],
+   "native_outside_heap": [
+    110.3,
+    106.5,
+    106.0,
+    106.0,
+    106.2
+   ],
+   "private_not_accounted_for": [
+    9.0,
+    8.1,
+    8.7,
+    8.3,
+    8.2
+   ],
+   "largest_class_growth_bytes": {
+    "[Ljava.lang.Object;": 8,
+    "[J": 0,
+    "[S": 0
+   }
+  },
+  "new-network-r2": {
+   "retained_growth_mib": -0.00016,
+   "pass": true,
+   "to_explain": {},
+   "retained_mib": [
+    71.722,
+    71.722,
+    71.722,
+    71.722,
+    71.722
+   ],
+   "heap_committed_mib": [
+    500.0,
+    280.0,
+    280.0,
+    280.0,
+    280.0
+   ],
+   "working_set_mib": [
+    266.1,
+    262.9,
+    263.5,
+    263.6,
+    263.6
+   ],
+   "private_mib": [
+    618.8,
+    393.8,
+    393.8,
+    394.4,
+    393.8
+   ],
+   "native_outside_heap": [
+    110.3,
+    106.0,
+    105.7,
+    105.7,
+    105.7
+   ],
+   "private_not_accounted_for": [
+    8.6,
+    7.9,
+    8.1,
+    8.8,
+    8.1
+   ],
+   "largest_class_growth_bytes": {
+    "[Ljava.lang.Object;": 8,
+    "[J": 0,
+    "[S": 0
+   }
+  },
+  "old-classical-r1": {
+   "retained_growth_mib": 5.3e-05,
+   "pass": true,
+   "to_explain": {},
+   "retained_mib": [
+    69.074,
+    69.074,
+    69.074,
+    69.074,
+    69.074
+   ],
+   "heap_committed_mib": [
+    500.0,
+    280.0,
+    268.0,
+    268.0,
+    268.0
+   ],
+   "working_set_mib": [
+    244.2,
+    266.2,
+    249.8,
+    254.8,
+    256.3
+   ],
+   "private_mib": [
+    630.6,
+    404.5,
+    377.0,
+    375.9,
+    375.9
+   ],
+   "native_outside_heap": [
+    121.0,
+    116.0,
+    100.4,
+    100.4,
+    100.3
+   ],
+   "private_not_accounted_for": [
+    9.6,
+    8.5,
+    8.6,
+    7.5,
+    7.6
+   ],
+   "largest_class_growth_bytes": {
+    "[Ljava.lang.Object;": 8,
+    "[J": 0,
+    "[B": 0
+   }
+  },
+  "old-classical-r2": {
+   "retained_growth_mib": 1.5e-05,
+   "pass": true,
+   "to_explain": {},
+   "retained_mib": [
+    69.074,
+    69.074,
+    69.074,
+    69.074,
+    69.074
+   ],
+   "heap_committed_mib": [
+    500.0,
+    280.0,
+    280.0,
+    268.0,
+    256.0
+   ],
+   "working_set_mib": [
+    244.2,
+    266.8,
+    253.1,
+    255.7,
+    256.5
+   ],
+   "private_mib": [
+    630.4,
+    405.0,
+    389.5,
+    375.8,
+    364.0
+   ],
+   "native_outside_heap": [
+    120.9,
+    115.9,
+    100.6,
+    100.3,
+    100.0
+   ],
+   "private_not_accounted_for": [
+    9.4,
+    9.0,
+    8.9,
+    7.5,
+    8.0
+   ],
+   "largest_class_growth_bytes": {
+    "[Ljava.lang.Object;": 8,
+    "[J": 0,
+    "[B": 0
+   }
+  },
+  "old-network-r1": {
+   "retained_growth_mib": -0.000168,
+   "pass": true,
+   "to_explain": {},
+   "retained_mib": [
+    70.766,
+    70.766,
+    70.766,
+    70.766,
+    70.766
+   ],
+   "heap_committed_mib": [
+    500.0,
+    296.0,
+    296.0,
+    296.0,
+    296.0
+   ],
+   "working_set_mib": [
+    219.1,
+    250.9,
+    251.5,
+    252.7,
+    251.1
+   ],
+   "private_mib": [
+    618.4,
+    410.5,
+    411.2,
+    413.9,
+    409.8
+   ],
+   "native_outside_heap": [
+    109.9,
+    106.1,
+    105.8,
+    105.8,
+    105.8
+   ],
+   "private_not_accounted_for": [
+    8.5,
+    8.4,
+    9.3,
+    12.1,
+    8.0
+   ],
+   "largest_class_growth_bytes": {
+    "[Ljava.lang.Object;": 16,
+    "[J": 0,
+    "[S": 0
+   }
+  },
+  "old-network-r2": {
+   "retained_growth_mib": -0.000198,
+   "pass": true,
+   "to_explain": {},
+   "retained_mib": [
+    70.601,
+    70.601,
+    70.601,
+    70.601,
+    70.601
+   ],
+   "heap_committed_mib": [
+    500.0,
+    280.0,
+    280.0,
+    280.0,
+    280.0
+   ],
+   "working_set_mib": [
+    239.2,
+    251.9,
+    252.4,
+    253.6,
+    253.9
+   ],
+   "private_mib": [
+    619.2,
+    395.2,
+    395.8,
+    398.3,
+    398.3
+   ],
+   "native_outside_heap": [
+    109.8,
+    105.8,
+    105.6,
+    105.5,
+    105.5
+   ],
+   "private_not_accounted_for": [
+    9.4,
+    9.4,
+    10.2,
+    12.8,
+    12.8
+   ],
+   "largest_class_growth_bytes": {
+    "[Ljava.lang.Object;": 8,
+    "[J": 0,
+    "[S": 0
+   }
+  }
+ }
+}

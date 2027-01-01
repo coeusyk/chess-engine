@@ -1,0 +1,6 @@
+{
+ "games": 48,
+ "out_of_time": 0,
+ "beyond_150_moves": 14,
+ "pass": true
+}
