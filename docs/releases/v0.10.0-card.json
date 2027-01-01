@@ -5,7 +5,7 @@
   "headline": "Quiet Moves",
   "statement": [
     "Ordered by what came before,",
-    "skipped when they add nothing."
+    "skipped when unpromising."
   ],
   "context": "One square for each of 1,000 openings, played with both colours.",
   "accent": "#1b6b45",
@@ -38,5 +38,5 @@
       "Both games lost"
     ]
   },
-  "alt": "Vex v0.10.0 release card. Quiet Moves, ordered by what came before and skipped when they add nothing: +48.6 Elo over v0.9.0 with the Classical evaluator (95% one-sided bounds +38.4 and +58.8, 2,000 games at 5+0.05). Self-play on one thread, no rating against other engines; Empyrean I peaks 15 MiB higher than in v0.9.0. The artwork shows the 1,000 openings of that match as squares, each played with both colours: both games won in 150, a win and a draw in 274, level in 343, a draw and a loss in 170, both lost in 63."
+  "alt": "Vex v0.10.0 release card. Quiet Moves, ordered by what came before and skipped when unpromising: +48.6 Elo over v0.9.0 with the Classical evaluator (95% one-sided bounds +38.4 and +58.8, 2,000 games at 5+0.05). Self-play on one thread, no rating against other engines; Empyrean I peaks 15 MiB higher than in v0.9.0. The artwork shows the 1,000 openings of that match as squares, each played with both colours: both games won in 150, a win and a draw in 274, level in 343, a draw and a loss in 170, both lost in 63."
 }
