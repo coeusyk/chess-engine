@@ -7,7 +7,7 @@
     "Ordered by what came before,",
     "skipped when unpromising."
   ],
-  "context": "One square for each of 1,000 openings, played with both colours.",
+  "context": "Recorded quiet moves by depth. Green: retained. Grey: would now be pruned.",
   "accent": "#1b6b45",
   "result": {
     "value": "+48.6",
@@ -16,27 +16,17 @@
     "evidence": "95% one-sided bounds +38.4 and +58.8, 2,000 games, 5+0.05"
   },
   "limits": [
-    "Self-play on one thread, no rating against other engines.",
-    "Empyrean I peaks 15 MiB higher than in v0.9.0."
+    "Internal self-play on one thread, not an external rating.",
+    "Optional Empyrean I peaks 15 MiB higher than in v0.9.0."
   ],
   "artwork": {
-    "kind": "pairs",
-    "title": "v0.10.0 against v0.9.0",
-    "pgn_sha256": "3b46c47db397a3bc7ae46b95e2cbf371b2e017ef41bd0ec2fd816ad5c17b26fb",
-    "counts": [
-      150,
-      274,
-      343,
-      170,
-      63
-    ],
+    "kind": "tree",
+    "moves": "docs/releases/v0.10.0-card-data/moves.csv",
+    "moves_sha256": "5d9c61e58898204cc032c4cfd2ef6f005606381e7cfa585d1a507d7e17a69827",
     "labels": [
-      "Both games won",
-      "One win, one draw",
-      "Level",
-      "One draw, one loss",
-      "Both games lost"
+      "Aggregated search traces",
+      "170 sampled moves"
     ]
   },
-  "alt": "Vex v0.10.0 release card. Quiet Moves, ordered by what came before and skipped when unpromising: +48.6 Elo over v0.9.0 with the Classical evaluator (95% one-sided bounds +38.4 and +58.8, 2,000 games at 5+0.05). Self-play on one thread, no rating against other engines; Empyrean I peaks 15 MiB higher than in v0.9.0. The artwork shows the 1,000 openings of that match as squares, each played with both colours: both games won in 150, a win and a draw in 274, level in 343, a draw and a loss in 170, both lost in 63."
+  "alt": "Vex v0.10.0 release card. Quiet Moves, ordered by what came before and skipped when unpromising: +48.6 Elo over v0.9.0 with the Classical evaluator (95% one-sided bounds +38.4 and +58.8, 2,000 games at 5+0.05). Internal self-play on one thread, not an external rating; the optional network Empyrean I peaks 15 MiB higher than in v0.9.0. The artwork is a branching figure of 170 quiet moves sampled from earlier recorded searches and grouped by search depth and move order. 47 green ones are retained by the pruning rule of v0.10.0, which was applied to the records afterwards, and 123 grey ones would now be pruned. It is an aggregate and not the tree of one search."
 }
