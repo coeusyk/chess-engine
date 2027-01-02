@@ -1,12 +1,56 @@
 # Results of the default network assessment (Phase 26)
 
-The rules are in [the plan](../../../superpowers/plans/2027-01-01-strength-cycle-after-v0100.md), section 4. Stage 1 searched at commit `168da0de457c876d676e626e423588ec59206ee7`. It was closed, and stage 2 was run, at `3d635c732c0d7b735dc15ca9316c768a8a549b30`. All three evaluators run on the released v0.10.0 jar.
+The rules are in [the plan](../../../superpowers/plans/2027-01-01-strength-cycle-after-v0100.md), section 4. Stage 1 searched at commit `168da0de457c876d676e626e423588ec59206ee7`. It was closed, and stage 2 was run, at `3d635c732c0d7b735dc15ca9316c768a8a549b30`. Stage 4 played at the same commit as stage 2. All three evaluators run on the released v0.10.0 jar.
 
 | Stage | Result | Consequence |
 |---|---|---|
 | 1, screening | both networks pass | stage 2 |
 | 2, native session | **`h512_s8_a` misses the memory ceiling with four threads.** Empyrean I keeps every limit | the assessment of `h512_s8_a` ends, and Empyrean I stays the bundled network |
-| Owner's decision on the measured memory | all three figures accepted, 2027-01-01 | stage 4 without `h512_s8_a` is the next step. It has not been started and needs its own approval |
+| Owner's decision on the measured memory | all three figures accepted, 2027-01-01 | stage 4 without `h512_s8_a` |
+| 4, external games | **Empyrean I meets the external criterion.** 1,100 games, all eight blocks valid | Empyrean I is the candidate for the default. The matches of section 5 of the plan decide the rest |
+
+## Stage 4, external games, 2027-01-01
+
+1,100 games at 10+0.1, one thread, Hash 64, six at once, without books, tables in the engines or adjudication. All eight blocks were valid at the first attempt.
+
+### The criterion for the default
+
+Both evaluators played the same 50 openings against chess22k 1.14, each opening with both colours. Empyrean I has to score more there, with a 95 percent interval above 0.
+
+| | Score on the 50 openings |
+|---|---:|
+| Empyrean I | 65.0 % |
+| Classical | 8.0 % |
+| Difference per game | **0.570 (0.470 to 0.671), met** |
+
+Empyrean I scored more on 44 openings, the same on 4 and less on 2.
+
+### Every score
+
+| Evaluator | Opponent | Games | Won | Drawn | Lost | Score | 95 percent interval | Elo difference in these games |
+|---|---|---:|---:|---:|---:|---:|---|---|
+| Empyrean I | chess22k 1.14 | 300 | 142 | 64 | 94 | 58.0 % | 52.9 to 63.1 | +56 (20 to 93) |
+| Empyrean I | Stockfish 4 | 300 | 146 | 46 | 108 | 56.3 % | 50.9 to 61.8 | +44 (6 to 83) |
+| Empyrean I | Stockfish 8 | 300 | 24 | 51 | 225 | 16.5 % | 12.9 to 20.1 | -282 (-332 to -240) |
+| Classical | chess22k 1.14 | 100 | 1 | 14 | 85 | 8.0 % | 4.1 to 11.9 | -424 (-548 to -348) |
+| Classical | Carballo 1.8 | 100 | 50 | 21 | 29 | 60.5 % | 51.5 to 69.5 | +74 (11 to 143) |
+
+The intervals treat an opening with its two games as one unit. **These are results against single opponents at one time control and on one machine. They are no rating, and the differences must not be added to an opponent's rating of some list.** Apart from the criterion they decide nothing.
+
+The large gap against chess22k is no surprise. Classical of v0.8.1 had scored 9 percent there and 53 percent against Carballo, and a build before v0.9.0 with Empyrean I 59.5 percent against chess22k.
+
+### Checks
+
+- A second count from the game files alone, with its own code, gives the same wins, draws and losses, the same difference, and intervals that agree to 0.001.
+- Who played: 50 searches of each block were repeated. The registered evaluator gave the recorded moves and scores in all eight blocks. This check is needed, because the game files call the engine "Vex" with either evaluator.
+- Every opening was played twice with the colours changed. All 1,100 games ended on the board. No loss on time, stall, lost connection or illegal move by any engine.
+- The frozen files, the evidence hashes of every block and the jar were intact after the last game.
+
+### Host and deviations
+
+- 1 of 181 host samples was disturbed: in the second block against chess22k the load of the WSL machine was 0.53 once, limit 0.5. Work in the repository caused it. The block allows 5 percent and had 4.
+- A browser stayed open by the owner's choice, as in stage 2, although the plan asks for closed desktop applications. The processor was at 38 to 39 percent on average and at most 51, limit 70. At least 11,106 MiB of memory stayed free.
+- From 19:24 to 21:19 UTC, 1 hour 55 minutes.
 
 ## Stage 2, native session, 2027-01-01
 
@@ -179,3 +223,5 @@ Passing the screening shows no gain in strength.
 | `SHA256SUMS` | the files of `stage1.zip` as they are in it, and the originals of the two changed ones |
 | `stage2.zip` | `session-2/`: the whole valid session. `session-1-void/`: the host record and verdict of the void one. `stage1-closure/`: the formal verdict of the first part with its provenance. `host/`: the state before both starts. The folder of a local path is left out |
 | `SHA256SUMS-stage2` | the same for `stage2.zip` |
+| `stage4.zip` | `blocks/`: games, logs, arguments, host records and checks of the eight blocks. `run/`: the verdict, the accepted memory and the frozen hash list. `host/`: two observations before the start. `recount/`: a second count from the game files alone. `campaign.txt`: the log of the campaign |
+| `SHA256SUMS-stage4` | the files of `stage4.zip`. The process lists of the host are left out and named by hash |
