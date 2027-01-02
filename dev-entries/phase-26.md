@@ -37,8 +37,9 @@ Replacing the network and adopting a default are two questions with separate gat
 | The owner's decision on the memory of Classical and Empyrean I | all three figures accepted, 2027-01-01 | the same |
 | Stage 3, match of the networks | not played, because `h512_s8_a` is out | #653 |
 | Stage 4, external campaign without `h512_s8_a`, 1,100 games | played on 2027-01-01, all eight blocks valid. Empyrean I meets the external criterion for the default | `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md` |
-| Default evaluator: matches against Classical without and with the vector module, then a longer control with four threads | authorized on 2027-01-01, registered in #657 | #653, #657 |
-| Default evaluator: distribution and packaging | open, nothing authorized beyond an assessment of the existing findings | section 5 of the plan |
+| Default evaluator: matches against Classical without and with the vector module, then a longer control with four threads | played in the night of 2027-01-01, all three passed. The matches for a default are complete | #657, `docs/engineering/investigations/2027-01-01-empyrean-default-matches-results/README.md` |
+| Default evaluator: distribution | assessed from the existing findings. The plain jar with one default for every start is enough, and a download with its own Java runtime is optional | the same |
+| Default evaluator: the owner's decision, the change of the default and the release qualification | open, not authorized | the same |
 
 The external campaign also serves #414 under Parallax (#397). It replaces none of the results recorded there.
 
@@ -179,3 +180,23 @@ The external campaign also serves #414 under Parallax (#397). It replaces none o
 - Empyrean I, 300 games each: 58.0 percent against chess22k 1.14, 56.3 against Stockfish 4, 16.5 against Stockfish 8. Classical, 100 games each: 8.0 percent against chess22k 1.14, 60.5 against Carballo 1.8.
 - The older builds had 59.5 (Empyrean I) and 9 percent (Classical) against chess22k, and 53 percent against Carballo (Classical).
 - No loss on time, stall, lost connection or illegal move in 1,100 games. A second count with its own code agrees.
+
+### [2027-01-02] Empyrean I passes the three matches for a default
+
+**Built:** the switch `-NoVectorModule` in `tools/sprt.ps1`, the scripts of the three matches (#657), and their results with a distribution assessment in `docs/engineering/investigations/2027-01-01-empyrean-default-matches-results/`. No engine change.
+
+**Decisions Made:**
+- By the registered rules Empyrean I is justified as the default candidate for a plain `java -jar` and for a start with the vector module. Section 5 of the plan gives one default for every start in this case, so the default does not have to depend on the Java start, as the plan of 2026-12-23 had proposed.
+- The plain jar is the simplest distribution the evidence supports. A download with its own Java runtime would only add speed for users who set nothing. It stays open and is no condition of the default.
+- Classical stays the default until the owner decides. That decision, the change itself and the release qualification each need their own approval. The results folder lists four cases the change has to settle, among them builds without a network, which would end at their first search.
+- No further match was started. The registered path is used up.
+
+**Broke / Fixed:**
+- The first start of the longer match ended before an engine ran, because `launch.ps1` passed `-debug` without a value and Cute Chess 1.5.1 refuses that. The match was void by the rules and had its one repetition on the spare seed.
+- Six starts were refused by the host check, four of them because the vector check before the match raises the load by itself. `run.sh` now waits up to three minutes for the load to fall. The limit is the same.
+
+**Measurements:** from the side of Empyrean I, against Classical on the jar of v0.10.0.
+- Without the vector module, 5+0.05, one thread: H1 after 196 games, 130 won, 25 drawn, 41 lost, 72.7 percent (67.4 to 78.0).
+- With it: H1 after 128 games, 108 won, 6 drawn, 14 lost, 86.5 percent over complete pairs (81.1 to 91.9). Those 126 games alone stay a little below the bound (LLR 2.895 of 2.944). The registered rule counts all 128.
+- 60+0.6 with four threads and the module: 88 won, 8 drawn, 4 lost, 92.0 percent (87.6 to 96.4).
+- No loss on time, stall, lost connection or illegal move in 424 games, and none of 291 host samples disturbed.
