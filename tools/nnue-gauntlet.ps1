@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
     NNUE-mode gauntlet: one engine-uci JAR playing itself, one side configured
-    with EvalType=NNUE + EvalFile=<net>, the other left at the default
-    (EvalType=Classical) -- candidate net vs. classical baseline. Issue #204 (E-4).
+    with EvalType=NNUE + EvalFile=<net>, the other with
+    EvalType=Classical: candidate net vs. classical baseline. Issue #204 (E-4).
 
 .DESCRIPTION
     match.ps1 (unmodified, per issue #204's explicit non-scope) takes two JAR

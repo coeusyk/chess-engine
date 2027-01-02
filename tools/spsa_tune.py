@@ -348,6 +348,8 @@ def match_command(cfg: Config, jar: str, book: str, games: int, seed: int, folde
     return ([sys.executable, "-I", str(Path(fcm.__file__).resolve()), "--new", jar, "--old", jar, "--games", str(games),
             "--seed", str(seed), "--tc", cfg.tc, "--concurrency", str(cfg.concurrency), "--openings-file", book,
             "--new-option", f"Hash={cfg.hash_mb}", "--old-option", f"Hash={cfg.hash_mb}",
+            # The loop was qualified with Classical, which reads the evaluation parameters. The engine's default does not.
+            "--new-option", "EvalType=Classical", "--old-option", "EvalType=Classical",
             "--log-path", str(folder / "match.log"), "--pgn-path", str(folder / "match.pgn"),
             "--provenance-path", str(folder / "provenance.json"), "--new-param-overrides", str(new_file),
             "--old-param-overrides", str(old_file)] + ([] if postprocess else ["--no-postprocess"])
@@ -425,7 +427,7 @@ def preflight_ranges(cfg: Config, jar: str, book: str, run_dir: Path) -> None:
     """Before the first game, has the engine itself accept both bounds of every parameter (production -/+ radius). The
     engine's declared minimum and maximum are not published over UCI, so the engine is asked the way the launcher asks it:
     one side gets every lower bound and the other every upper bound as its `--param-overrides` file, and the echo check of
-    `fixed_count_match.verify_param_overrides` refuses the run if either side is rejected, ignored or echoed differently.
+    the launcher (`sprt_linux.verify_param_overrides`) refuses the run if either side is rejected, ignored or echoed differently.
     A range that the engine would refuse for some iteration therefore fails here, before any game or log record."""
     number = 1
     while (run_dir / f"preflight-{number}").exists():  # one folder per call, never overwritten
@@ -434,18 +436,14 @@ def preflight_ranges(cfg: Config, jar: str, book: str, run_dir: Path) -> None:
     folder.mkdir(parents=True)
     low = {p.name: p.production - p.radius for p in cfg.params}
     high = {p.name: p.production + p.radius for p in cfg.params}
-    low_file, high_file, manifest = folder / "low.txt", folder / "high.txt", folder / "arguments.json"
+    low_file, high_file = folder / "low.txt", folder / "high.txt"
     write_overrides(low_file, cfg, low)
     write_overrides(high_file, cfg, high)
-    command = match_command(cfg, jar, book, 2, 1, folder, low_file, high_file, False) + ["--prepare-only", "--argument-manifest-path", str(manifest)]
+    command = match_command(cfg, jar, book, 2, 1, folder, low_file, high_file, False) + ["--prepare-only", "--argument-manifest-path", str(folder / "arguments.json")]
     prepared = subprocess.run(command, capture_output=True, text=True)
     if prepared.returncode != 0:
-        raise ConfigError("the launcher could not prepare the range check: " + scrub(prepared.stderr or prepared.stdout))
-    arguments = json.loads(manifest.read_text(encoding="utf-8"))["Arguments"]
-    try:
-        fcm.verify_param_overrides(arguments, {0: str(low_file), 1: str(high_file)})
-    except fcm.LauncherError as error:
-        raise ConfigError("the engine does not accept the configured parameter range (production -/+ radius): " + scrub(str(error))) from error
+        raise ConfigError("the engine does not accept the configured parameter range (production -/+ radius), or the check could not run: "
+                          + scrub(prepared.stderr or prepared.stdout))
 
 
 def run_loop(cfg: Config, run_dir: Path, play: PlayMatch, jar: str, book: str, resume: bool, say: Callable[[str], None] = print,

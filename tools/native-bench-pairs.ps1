@@ -6,6 +6,8 @@
   Reads a variants file (JSON array of { "name", "jar", "jvmArgs": [..], "appArgs": [..] }), runs `--bench` for every variant
   once per pair, rotates the order each pair so no variant is always first, and writes raw output, one JSON
   record per run and a summary (nodes, time, NPS: median, mean, stdev, min, max) into OutDir.
+  A variant measures Classical, the evaluator of the recorded series, unless its appArgs name another one with
+  `--eval-type NNUE`. The evaluator is always passed and recorded, so the default of a jar decides nothing.
   Intended for native Windows (the absolute NPS floor in CLAUDE.md section 4 is only valid there).
   It refuses to start when the host is busy: mean CPU over a short sample above MaxCpuPercent, or free
   physical memory below MinFreeMiB.
@@ -60,6 +62,7 @@ for ($pair = 1; $pair -le $Pairs; $pair++) {
         $jar = Join-Path $baseDir $v.jar
         $jvm = @(); if ($v.jvmArgs) { $jvm = @($v.jvmArgs) }
         $app = @(); if ($v.appArgs) { $app = @($v.appArgs) }
+        if ($app -notcontains '--eval-type') { $app += @('--eval-type', 'Classical') }
         $start = (Get-Date).ToUniversalTime().ToString('o')
         # The JVM writes its incubator-module warning to stderr; with 'Stop' that merged stream would abort the run.
         $ErrorActionPreference = 'Continue'
@@ -71,8 +74,9 @@ for ($pair = 1; $pair -le $Pairs; $pair++) {
         $nodes = [regex]::Match($out, 'Nodes searched:\s*(\d+)').Groups[1].Value
         $time = [regex]::Match($out, 'Time\s*:\s*(\d+)\s*ms').Groups[1].Value
         $nps = [regex]::Match($out, 'NPS\s*:\s*(\d+)').Groups[1].Value
+        $evaluator = [regex]::Match($out, '\| evaluator (\w+)').Groups[1].Value
         if (-not $nodes -or -not $time -or -not $nps) { throw "Could not parse bench output for $($v.name) pair $pair" }
-        $records += [pscustomobject]@{ pair = $pair; variant = $v.name; nodes = [int64]$nodes; time_ms = [int64]$time; nps = [int64]$nps }
+        $records += [pscustomobject]@{ pair = $pair; variant = $v.name; evaluator = $evaluator; nodes = [int64]$nodes; time_ms = [int64]$time; nps = [int64]$nps }
     }
 }
 
@@ -89,6 +93,7 @@ foreach ($v in $list) {
     $r = $records | Where-Object { $_.variant -eq $v.name }
     $summary.variants[$v.name] = [ordered]@{
         jar_sha256 = $jars[$v.name]
+        evaluator = @($r.evaluator | Select-Object -Unique) -join ', '
         nodes = Stat ($r | ForEach-Object { $_.nodes })
         time_ms = Stat ($r | ForEach-Object { $_.time_ms })
         nps = Stat ($r | ForEach-Object { $_.nps })

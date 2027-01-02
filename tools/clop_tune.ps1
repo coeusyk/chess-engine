@@ -361,7 +361,7 @@ function Sample-Gaussian {
 
 # -----------------------------------------------------------------------
 # 6. Helper: run cutechess-cli, validate the match and return W/L/D
-#    Candidate receives --param-overrides <file>; baseline receives nothing.
+#    Candidate receives --param-overrides <file>; baseline receives nothing. Both play Classical, which the parameters belong to.
 # -----------------------------------------------------------------------
 function Run-Match {
     param([hashtable]$candidateValues)
@@ -386,8 +386,8 @@ function Run-Match {
 
     $cutechessArgs = @(
         "-engine", "name=Vex-candidate", "cmd=$java", "arg=-jar", "arg=$CandidateJar",
-                   "arg=--param-overrides", "arg=$overrideFile", "proto=uci",
-        "-engine", "name=Vex-baseline",  "cmd=$java", "arg=-jar", "arg=$BaselineJar", "proto=uci",
+                   "arg=--param-overrides", "arg=$overrideFile", "proto=uci", "option.EvalType=Classical",
+        "-engine", "name=Vex-baseline",  "cmd=$java", "arg=-jar", "arg=$BaselineJar", "proto=uci", "option.EvalType=Classical",
         "-each", $TimeControl,
         "-games", $GamesPerIteration,
         "-repeat",

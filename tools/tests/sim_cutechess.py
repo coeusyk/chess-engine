@@ -7,14 +7,14 @@ at `-pgnout` in the exact shape tools/match_validation.py accepts (it reuses `bu
 the real fixtures are checked against). Games come in opening pairs with the colours reversed, as `-repeat` makes them.
 
 Engine mode (`--sim-engine` first): what the real engine does with `--param-overrides`: echo the applied map on stderr,
-exit 2 on an unknown key, and answer `uci` / `quit`.
+exit 2 on an unknown key, and answer the handshake (`uci`, `isready`) and `quit`.
 
 Environment: SIM_MODEL is the JSON model {"production": {K: int}, "optimum": {K: float}, "radius": {K: int},
 "weight": {K: float}, "scale": Elo per unit of weighted squared distance, "draw": 0.33, optionally "range": {K: [min, max]},
 the values the simulated engine accepts}. SIM_BREAK = "<srand>:<mode>" damages the match with that -srand: `abandon` (one
 disconnect), `short` (no `Finished match`), `crash` (exit status 1), `forfeit` / `forfeit2` (one or two games lost on time),
 `illegal` (one illegal move) and `orphan` (an opening whose colour-reversed twin is missing).
-SIM_ENGINE = ok | ignore (no echo) | warn (an ignored-parameter warning) decides how the engine mode behaves.
+SIM_ENGINE = ok | ignore (no echo) | warn (an ignored-parameter warning) | evaluation (the keys belong to Classical) decides how the engine mode behaves.
 
 Segmented SPRT tests (tools/segmented_sprt.py): with `order=sequential` the n-th pair is the n-th line of the -openings file
 and its draws depend on the -srand and that line. SIM_EDGE is the true Elo of NEW over OLD (default: from the override
@@ -82,9 +82,15 @@ def engine_main(argv):
         print("info string param-overrides applied: {" + ", ".join(f"{k}={v}" for k, v in values.items()) + "}", file=sys.stderr)
         if mode == "warn":
             print("info string WARNING: CONTEMPT_VALUE has no effect under UCI, use the Contempt option", file=sys.stderr)
+        if mode == "evaluation":
+            print("info string WARNING: evaluation parameters belong to Classical, which is not the default evaluator", file=sys.stderr)
+    answers = {"uci": "option name Hash type spin\noption name Threads type spin\noption name EvalType type combo\nuciok",
+               "isready": "readyok"}
     for line in sys.stdin:
         if line.strip() == "quit":
             break
+        if line.strip() in answers:
+            print(answers[line.strip()], flush=True)
     return 0
 
 

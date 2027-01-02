@@ -149,7 +149,7 @@ def verify_param_overrides(cc_args: Sequence[str], files: Mapping[int, str], tim
     """Starts each side's engine command exactly as Cute Chess will (taken from `cc_args`), lets it read its override
     file, and refuses unless the engine echoed exactly the parameters of the file. An engine that rejects a key exits
     non-zero, an engine without the option prints no echo, and a parameter the engine accepts but ignores (the engine
-    says so in a WARNING line) is refused as well. Searches nothing: the engine gets `uci` and `quit` only."""
+    says so in a WARNING line) is refused as well, like an evaluation parameter for a side that does not play Classical. Searches nothing: the engine gets `uci` and `quit` only."""
     segments = engine_segments(cc_args)
     records: Dict[str, Any] = {}
     for side, path in files.items():
@@ -167,6 +167,8 @@ def verify_param_overrides(cc_args: Sequence[str], files: Mapping[int, str], tim
         ignored = [line for line in stderr if "WARNING" in line and "has no effect" in line]
         if ignored:
             raise LauncherError(f"The engine of side {side} accepted but ignores a parameter: {ignored[0][:200]}")
+        if any("evaluation parameters belong to Classical" in line for line in stderr) and "option.EvalType=Classical" not in tokens:
+            raise LauncherError(f"The engine of side {side} gets evaluation parameters, which only Classical reads: give it EvalType=Classical.")
         echo = next((m for m in map(PARAM_ECHO.match, (l.strip() for l in stderr)) if m), None)
         if echo is None:
             raise LauncherError(f"The engine of side {side} did not echo its parameters: this jar does not apply --param-overrides.")

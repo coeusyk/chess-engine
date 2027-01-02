@@ -237,6 +237,8 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         expected = json.loads(Path(args.expected_argument_manifest_path).read_text(encoding="utf-8-sig"))
         if expected.get("Executable") != manifest["Executable"] or list(expected.get("Arguments", [])) != cc_args:
             raise LauncherError("Actual Cute Chess arguments differ from the prepared manifest.")
+    # Before the handshake, as in sprt_linux.py: an engine that refuses its parameter file says why only here.
+    override_echo = verify_param_overrides(cc_args, override_files) if override_files else {}
     nnue_records = verify_nnue_sides(args, cc_args)
     record = build_record(args=args, cutechess=cutechess, java=java, new_jar=new_jar, old_jar=old_jar, book=book,
                           cc_args=cc_args, wsl=sprt_linux.is_wsl(env=env))
@@ -246,6 +248,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         record["param_overrides"] = {("new" if side == 0 else "old"): {"file": Path(path).name,
                                                                           "sha256": sprt_linux.file_sha256(Path(path))}
                                      for side, path in override_files.items()}
+        record["param_overrides_echo"] = override_echo
     if args.expected_provenance_path:
         check_expected(json.loads(Path(args.expected_provenance_path).read_text(encoding="utf-8-sig")), record)
     if args.argument_manifest_path:
@@ -260,9 +263,6 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         return 0
 
     recheck_nnue_sides({side: r for side, r in nnue_records.items() if r.get("nnue_sha256")}, cc_args)
-    if override_files:
-        record["param_overrides_echo"] = verify_param_overrides(cc_args, override_files)
-        sprt_linux.write_json(Path(args.provenance_path), record)
     stop: Dict[str, Any] = {}
     exit_code = sprt_linux.stream_cutechess(cutechess, cc_args, log_out, stop)
     record["finished_utc"] = sprt_linux.utc_now()
