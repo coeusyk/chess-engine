@@ -2,7 +2,7 @@
 
 **Phase:** 26, NNUE Qualification and Default Adoption (`dev-entries/phase-26.md`).
 
-**Status:** the direction, the four stages and the rules of section 4 are approved (2027-01-01, section 8). The start of every stage is a separate approval. Stages 1 and 2 were approved and run on 2027-01-01, with the results in `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md`. `h512_s8_a` passed stage 1 and missed a memory ceiling in stage 2, so its assessment has ended and stage 3 is not played. The owner accepted the measured memory on 2027-01-01. Stage 4 without `h512_s8_a` was approved and played on 2027-01-01, and Empyrean I meets its external criterion. The three matches of section 5 were approved, registered in #657 and played in the following night, and Empyrean I passed all of them (`docs/engineering/investigations/2027-01-01-empyrean-default-matches-results/README.md`). The owner's decision on the default, the change itself and the release qualification are open. No training and no engine change so far. The state of each stage is in #653.
+**Status:** the direction, the four stages and the rules of section 4 are approved (2027-01-01, section 8). The start of every stage is a separate approval. Stages 1 and 2 were approved and run on 2027-01-01, with the results in `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md`. `h512_s8_a` passed stage 1 and missed a memory ceiling in stage 2, so its assessment has ended and stage 3 is not played. The owner accepted the measured memory on 2027-01-01. Stage 4 without `h512_s8_a` was approved and played on 2027-01-01, and Empyrean I meets its external criterion. The three matches of section 5 were approved, registered in #657 and played in the following night, and Empyrean I passed all of them (`docs/engineering/investigations/2027-01-01-empyrean-default-matches-results/README.md`). The owner selected Empyrean I as the default on 2027-01-02, subject to the qualification of the release build. The change is prepared, and the plan for that qualification is in section 5. No training so far. The state of each stage is in #653.
 
 **Objective:** the strongest practical Vex for a user who downloads it and changes nothing.
 
@@ -432,6 +432,46 @@ Proposed once the candidate is known: the candidate against Classical, both with
 
 If `h512_s8_a` is the candidate and ships in the plain jar as the optional network, its users without the module get it at its slowest. Stage 2 measures that speed beside Empyrean I's, and the README has to state it. Short controls are the hardest case for a slow evaluator, so a win there is safe to rely on. A loss would not settle longer controls.
 
+### Release qualification of v0.11.0
+
+Written on 2027-01-02, after the owner selected Empyrean I as the default. **Nothing of it is started or authorized.** The procedure is that of v0.10.0 (`docs/releases/v0.10.0-readiness-2.md`, sections 3 to 9, and `docs/releases/v0.10.0-checklist.md`). Its rules and limits stay in force. This section names what differs.
+
+**The build to qualify.** v0.11.0 contains the released v0.10.0 and the change of the default. Before the freeze, the implementation is merged, the version is raised in all POMs, and the card, the changelog section and the README are written. An engine change after that is a new candidate.
+
+**What changed and what did not.** The search, both evaluators and the network are the classes and bytes of v0.10.0. The default, the build of the jar, the release workflow and the messages are new.
+
+| Evidence that can be reused | Condition |
+|---|---|
+| The three matches for the default, the external campaign, and matches A, B and C of v0.10.0 | every class outside `UciApplication`, `BenchRunner`, `BundledNetwork` and `EvalParams` is equal to the v0.10.0 jar byte for byte, the network is equal, and both evaluators visit the same nodes on the 31 bench positions at depth 13. The owner approves the reuse |
+| The fresh suite of stage 1 | the same. It is used up and cannot be searched again as a fresh one |
+
+**A decision is needed about matches A, B and C.** The procedure plays the new build against the last release with the same evaluator on both sides. Here both sides would run the same search, so A cannot show a gain and B and C would measure noise, for 5.6 hours. The recommendation is to reuse the matches above under their condition. Without the owner's word the three are played as the procedure says.
+
+**What is checked again on the new jar**
+
+| Check | Why | Time in the last run |
+|---|---|---|
+| Identity: two clean builds with equal hashes, the comparison of classes above, the network inside | the build changed | 15 min |
+| CI of the frozen commit | rule | under 1 min to read, 30 min to run |
+| Both starts on native Windows and Linux with `tools/check_uci_jar.sh`, and the jar without its network | new default and new build | 5 min |
+| Tactical screen, 1,070 positions, both evaluators, and the searches at 10,000,000 nodes | rule. Must equal v0.10.0 search by search | 15 min |
+| Played endgames, both evaluators | rule | 80 min |
+| Four threads, both evaluators | rule | 8 min |
+| Memory, growth and start-up in all four configurations, against the fixed anchors of v0.9.0, limits of section 4.4 | the exception and the acceptance for v0.10.0 hold for that jar only | 45 min |
+| Root tables | rule | 3 min |
+| Clock without an increment, 24 games for each evaluator. The games of Empyrean I set no evaluator option and are played once in a plain start and once with the module | rule, and the first games in which the jar chooses its evaluator itself | 8 min |
+| Time to depth 13 against v0.10.0, both evaluators, and with Empyrean I in a plain start | reported, binds nothing | 12 min |
+| A GUI: a new engine entry, and an entry that was saved with v0.10.0 and points to the new jar | saved options were never tested | 20 min, by hand |
+| The jar of the release workflow against the qualified one, entry by entry | rule, and the workflow changed | after the tag |
+
+About 4 hours of machine time without matches, and about 9.5 with A, B and C. Writing the registration and its scripts comes before that.
+
+**The scripts need one repair first.** They select Classical by sending no evaluator option, which is Empyrean I on the new jar: `step1.py` of 2026-12-18 (tactics), the four-thread part of `checks.sh`, `memory_variants.py` and `syzygy_check.py`, and `native.py` of stage 2. The new copies name `EvalType=Classical`, and every Classical run is checked for the absence of the line "NNUE network loaded". The frozen originals are not touched.
+
+**Memory needs a new acceptance.** The classes are equal, so figures like those of stage 2 are expected: Classical 12.4 MiB above its anchor with four threads, Empyrean I 17.1 to 20.3 above it in three configurations, and up to 72.9 MiB above Classical. All of that lies above the allowance and inside the ceilings. The owner decides on the new report. A missed ceiling ends the candidate.
+
+**What stays with the owner:** the merge of the implementation, the reuse of the matches, the start of the qualification, the acceptance of the memory, the GUI check by hand, the promotion to master, the tag, the run of the release workflow and the publication. The workflow is started without `-f network=...` now, because that input is gone.
+
 ### Can a user get full speed without JVM flags?
 
 Checked on 2027-01-01 with Java 21 and the released jar:
@@ -490,7 +530,7 @@ What would order them: a clear gain of `h512_s8_a` in stages 3 and 4 speaks for 
 2. The rehearsal of section 4.10. Done on 2027-01-01: the first run failed, its repairs were merged (#652), and the second run passed.
 3. The start of each stage. Stage 1 needs the registration on GitHub and no rehearsal. Stages 2 to 4 follow the rehearsal.
 4. After stage 2: accept or refuse the measured memory where it is above an anchor, and the additional memory of each network as the default. For Empyrean I about 15 MiB above its anchor are expected.
-5. After the batch: the default, the match without vector support, the other steps of section 5, and the download with a bundled runtime. No packaging work is authorized.
+5. After the batch: the default, the match without vector support, the other steps of section 5, and the download with a bundled runtime. Done up to the default itself, which was selected on 2027-01-02. The release qualification of section 5 is open, and the bundled runtime is not authorized.
 
 ## 9. Sources
 
@@ -515,6 +555,7 @@ What would order them: a clear gain of `h512_s8_a` in stages 3 and 4 speaks for 
 - **Stage 2, 2027-01-01:** the first session was void because of the host, and the second one is valid. `h512_s8_a` misses the ceiling with four threads (516 MiB in one round, limit 368). Empyrean I keeps every limit
 - **Stage 4, 2027-01-01:** 1,100 games without `h512_s8_a`, all eight blocks valid, no repetition. Empyrean I scores 0.57 per game more than Classical on the 50 shared openings against chess22k (0.47 to 0.67), so the external criterion is met. The results folder has every score
 - **Matches of section 5, 2027-01-01 to 2027-01-02:** Empyrean I against Classical without the vector module (H1 after 196 games), with it (H1 after 128 games), and 100 games at 60+0.6 with four threads (92.0 percent, no fault). The first start of the last one was void before an engine ran, and its one repetition counts. The outcome is the row H1 of section 5: one default for every start
+- **The default, 2027-01-02:** the owner selected Empyrean I for every start, subject to the qualification of the release build. The implementation is on `feat/empyrean-default`, and section 5 has the plan for the qualification
 - **Independent review, 2027-01-01:** two fresh, read-only reviewers (Opus 5.6 and Gemini, both at high effort) got the rules, the evidence and the tooling without this plan. The Gemini line took part in earlier work on Empyrean, so its independence is limited. Both found the statistics and the equality of the sides right. What they found wrong, and what was done:
 
 | Finding | By | Done |

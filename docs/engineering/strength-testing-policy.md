@@ -104,7 +104,7 @@ A match without a stated kind counts as production-directed. A candidate that ha
 | Four threads | none, no fault allowed | `stage1.sh threads`, `analyze_stage1.py threads` |
 | Played endgames | Classical | `stage1.sh endgames`, `analyze_stage1.py endgames` |
 
-- **The references are the production evaluators.** Classical is the default and the reference of the registered rules. A candidate that is meant to replace Empyrean I as the optional network is also reported beside the saved results of Empyrean I. A comparison with a research incumbent can be added and never replaces these.
+- **The references are the production evaluators.** Classical is the reference of the registered rules, also since Empyrean I became the default on 2027-01-02. A candidate that is meant to replace Empyrean I as the bundled network is also reported beside the saved results of Empyrean I. A comparison with a research incumbent can be added and never replaces these.
 - **The tools** are in `docs/engineering/investigations/2026-12-23-h512-s8a-production-qualification-data/`, and they call the registered harnesses. For another network only the pinned hashes and the file name of the network change. The three parts take about 40 minutes on WSL.
 - **Saved results of Classical can be reused** when the jar, the positions, the harness, the options and the opponent have the same hashes. The searches are limited by nodes and repeat exactly. Otherwise Classical is run again.
 - **Order for a candidate:** offline selection, exact checks of the inference, production screening, native speed and memory session, match.

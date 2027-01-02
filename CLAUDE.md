@@ -45,8 +45,9 @@ Current phase: 26, NNUE Qualification and Default Adoption, opened on 2027-01-01
 v0.10.0. It decides whether `h512_s8_a` replaces Empyrean I as the bundled network and whether a network
 becomes the default, and it ends with v0.11.0 or without a release. Scope, state and exit are in
 `dev-entries/phase-26.md`, and the registered rules are in
-`docs/superpowers/plans/2027-01-01-strength-cycle-after-v0100.md`. Classical is the default, Empyrean I
-is the released optional evaluator, and `h512_s8_a` is the research incumbent, which missed a memory
+`docs/superpowers/plans/2027-01-01-strength-cycle-after-v0100.md`. Empyrean I
+is the default evaluator on `develop` by the owner's decision of 2027-01-02, which ships with v0.11.0 after
+its release qualification. The released v0.10.0 starts with Classical. `h512_s8_a` is the research incumbent, which missed a memory
 ceiling of Phase 26 on 2027-01-01 and is not qualified for production. Phase 25, Empyrean, closed on 2026-12-23 without a new default evaluator. Read the closing
 entry and the exit table of `dev-entries/phase-25.md` before NNUE work. Search development is continuous
 research outside the phase, and
@@ -72,7 +73,7 @@ The phase text in a checkout is only as new as its branch. Before acting on it f
 mvn -pl engine-core test                                   # engine-core unit tests
 mvn -pl engine-core,engine-tuner -am test                   # engine-core + engine-tuner (reactor; engine-tuner depends on engine-core)
 mvn -pl engine-core,engine-uci -am package -DskipTests      # build UCI fat JAR
-java -jar engine-uci/target/engine-uci-<version>-SNAPSHOT.jar --bench   # bench suite (31 positions, depth 13 default)
+java -jar engine-uci/target/engine-uci-<version>-SNAPSHOT.jar --bench   # bench suite (31 positions, depth 13 default), Classical unless --eval-type NNUE
 ```
 
 ## 4. Critical Constraints

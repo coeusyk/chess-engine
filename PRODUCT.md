@@ -24,7 +24,7 @@ Used through UCI: the engine is driven by GUIs (Cute Chess and others) and match
 
 ## Capabilities and Constraints
 
-- Classical (hand-crafted) evaluation is the default. Empyrean I is optional, selected with `EvalType=NNUE`, and bundled in the v0.9.0 jar.
+- Empyrean I, a neural network, is the default evaluator from v0.11.0 on and is bundled in every jar. Classical (hand-crafted) is selected with `EvalType=Classical`. In v0.9.0 and v0.10.0 Classical was the default.
 - Empyrean I architecture, factual: 768 inputs per side to 256, two perspectives to 1 output, clipped ReLU, incrementally updated accumulators. Trained offline on a GPU with the bullet trainer; run on the CPU in Java.
 - Release automation: `tools/release_card.py` renders a release card from `docs/releases/vX.Y.Z-card.json`; the release workflow names the release "Vex vX.Y.Z <em dash> <title>" from the card. The card is shown on GitHub as an image, so it cannot load fonts or make requests.
 - Licence: GPL-3.0 for Vex and for the Empyrean I weights.

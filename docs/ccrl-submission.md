@@ -68,7 +68,7 @@ setoption name Hash value 128
 setoption name Threads value 1
 ```
 
-These settings use the Classical evaluator, which is the default, and no tablebases. To give the engine local Syzygy files, set `SyzygyPath`. A tablebase setting in the GUI alone only affects the adjudication by the GUI.
+These settings use the evaluator that the jar starts with, and no tablebases. Up to v0.10.0 that is Classical. From v0.11.0 on it is the neural network Empyrean I, which runs about twice as fast when Java is started with `--add-modules jdk.incubator.vector`. `EvalType` selects one explicitly. To give the engine local Syzygy files, set `SyzygyPath`. A tablebase setting in the GUI alone only affects the adjudication by the GUI.
 
 ---
 

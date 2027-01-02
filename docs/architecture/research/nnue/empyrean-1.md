@@ -26,7 +26,7 @@ The name `vex-own-1` is also stored inside the file, so the engine prints `NNUE 
 | Vex can train one | Empyrean I beat Classical by 312 Elo (270 to 362) in 400 games at 5+0.05 and passed both offline gates, `docs/engineering/investigations/2026-12-17-first-own-network.md` |
 | Its offline error is lower than that of the borrowed network | 19,050 against 20,123 without a search, 10,501 against 10,994 after 10,000 nodes. Every score is in the two `offline-scores.zip` files |
 
-Not established: strength against other engines, strength at longer time controls or with several threads, behaviour on current develop (the match used the v0.8.1 jar), and whether the recipe or the shape is close to the best possible. Nothing was varied. The two matches are separate and do not rank the two networks. Classical is still the default evaluator.
+Not established: strength against other engines, strength at longer time controls or with several threads, behaviour on current develop (the match used the v0.8.1 jar), and whether the recipe or the shape is close to the best possible. Nothing was varied. The two matches are separate and do not rank the two networks. At the time of these results Classical was the default evaluator. Empyrean I became the default on 2027-01-02, after further matches (`dev-entries/phase-26.md`).
 
 ## Training another network this way
 

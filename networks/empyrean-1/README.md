@@ -1,6 +1,6 @@
 # Empyrean I
 
-Vex's first own NNUE network, an optional evaluator. Classical stays the default, and the network is used only when a UCI client sets `EvalType` to `NNUE`.
+Vex's first own NNUE network and the default evaluator from v0.11.0 on. In v0.9.0 and v0.10.0 it was optional and used only when a UCI client set `EvalType` to `NNUE`. `EvalType=Classical` selects the hand-written evaluation.
 
 Copyright (c) 2026 Yash Karecha (coeusyk). Distributed under the GNU General Public License, version 3, like Vex (`LICENSE` at the repository root).
 
@@ -22,7 +22,7 @@ Not published: the optimiser state, the intermediate checkpoints and the trainin
 ## Building a jar with it
 
 ```
-mvn -pl engine-core,engine-uci -am package -DskipTests -Dvex.networkDir="$PWD/networks/empyrean-1"
+mvn -pl engine-uci -am package -DskipTests
 ```
 
-Run it from the repository root. The folder must be given as an absolute path, because Maven resolves a relative one against `engine-uci/`. The build refuses any `empyrean-1.nnue` whose SHA-256 is not the one above. Without `-Dvex.networkDir` the jar carries no network, and `EvalType=NNUE` then ends with status 2 and a reason.
+Every jar carries the network. Packaging `engine-uci` fails when this folder has no `empyrean-1.nnue` or one whose SHA-256 is not the one above. Compiling and testing do not need the file, and neither do the other modules. `-Dvex.networkDir=DIR` takes the same file from another folder, which must be an absolute path. An engine whose network is missing or changed ends with status 2 and says what to do, and never plays Classical in its place.
