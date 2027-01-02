@@ -1,0 +1,7 @@
+arm                        bad mode | peak median (max) | MiB/s after 2 s, good / bad | nps good / bad
+h512 t1 java25              0 of  8 |   262 (  269) |      41 /       - |  483326 /       -
+h512 t4 java25              0 of  8 |   330 (  341) |      68 /       - |  402738 /       -
+h512 t8 java25              0 of  8 |   413 (  421) |      20 /       - |  328574 /       -
+e1 t1 java25                0 of  8 |   242 (  244) |      30 /       - |  547996 /       -
+e1 t4 java25                0 of  8 |   311 (  320) |      63 /       - |  434882 /       -
+e1 t8 java25                0 of  8 |   397 (  413) |      97 /       - |  358448 /       -

@@ -1,0 +1,9 @@
+arm                        bad mode | peak median (max) | MiB/s after 2 s, good / bad | nps good / bad
+h512 t4 same limit20        7 of  8 |   892 (  998) |      44 /    8487 |  345084 /  248109
+h512 t4 exact limit20       0 of  8 |   329 (  357) |      57 /       - |  368726 /       -
+h512 t8 same limit20        8 of  8 |  1253 ( 1297) |       - /   17027 |       - /  184379
+h512 t8 exact limit20       1 of  8 |   437 ( 1293) |      86 /   18671 |  305585 /  226436
+e1 t4 same limit20          0 of  8 |   289 (  306) |      39 /       - |  412618 /       -
+e1 t4 exact limit20         0 of  8 |   283 (  321) |      38 /       - |  417658 /       -
+e1 t8 same limit20          8 of  8 |   906 (  966) |       - /   11530 |       - /  248188
+e1 t8 exact limit20         1 of  8 |   409 ( 1310) |      84 /   21393 |  341150 /  208090

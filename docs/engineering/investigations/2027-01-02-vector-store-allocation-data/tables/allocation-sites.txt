@@ -1,0 +1,40 @@
+h512_t4_jfr-r1 MiB per 500 ms: {0: 194, 500: 538, 1000: 2105, 1500: 2607, 2000: 3385, 2500: 1902, 3000: 2103, 3500: 2084, 4000: 1010}
+  after 1000.0 ms: 15197 MiB
+      6709 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:216[JIT] < onMake:149[Inl]
+      6236 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:217[JIT] < onMake:149[Inl]
+      1102 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:216[JIT] < onMake:149[JIT]
+       977 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:217[JIT] < onMake:149[JIT]
+       171 (no engine frame)
+         2 makeNullMove:1140[JIT] < alphaBeta:1728[JIT] < alphaBeta:2011[JIT] < alphaBeta:1993[JIT]
+   classes {'[S': 12192, 'jdk/incubator/vector/Short512Vector': 2831, 'java/util/ImmutableCollections$ListItr': 107, '[B': 42, 'java/lang/StringBuilder': 11}
+h512_t4_jfr-r2 MiB per 500 ms: {0: 138, 500: 297, 1000: 1001, 1500: 901, 2000: 1795, 2500: 1062, 3000: 1671, 3500: 1272, 4000: 515}
+  after 1000.0 ms: 8217 MiB
+      6281 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:217[JIT] < onMake:149[Inl]
+      1757 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:217[JIT] < onMake:149[JIT]
+       178 (no engine frame)
+         1 makeNullMove:1140[JIT] < alphaBeta:1728[JIT] < alphaBeta:2011[JIT] < alphaBeta:1993[JIT]
+   classes {'[S': 6743, 'jdk/incubator/vector/Short512Vector': 1295, 'java/util/ArrayList$Itr': 105, '[B': 51, 'java/lang/String': 7}
+h512_t4_jfr-r4 MiB per 500 ms: {0: 172, 500: 317, 1000: 896, 1500: 914, 2000: 1605, 2500: 1140, 3000: 1949, 3500: 1285, 4000: 593}
+  after 1000.0 ms: 8382 MiB
+      6872 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:217[JIT] < onMake:149[Inl]
+      1354 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:217[JIT] < onMake:149[JIT]
+       155 (no engine frame)
+         1 makeNullMove:1140[JIT] < alphaBeta:1728[JIT] < alphaBeta:2011[JIT] < alphaBeta:2011[JIT]
+   classes {'[S': 7174, 'jdk/incubator/vector/Short512Vector': 1052, '[B': 42, 'java/util/StringJoiner': 41, 'java/lang/StringBuilder': 37}
+h512_t4_jfr-r5 MiB per 500 ms: {0: 173, 500: 369, 1000: 1025, 1500: 930, 2000: 1786, 2500: 1533, 3000: 1550, 3500: 1497, 4000: 484}
+  after 1000.0 ms: 8805 MiB
+      7192 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:217[JIT] < onMake:149[Inl]
+      1498 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:217[JIT] < onMake:149[JIT]
+       101 (no engine frame)
+         6 makeNullMove:1140[JIT] < alphaBeta:1728[JIT] < alphaBeta:1938[JIT] < alphaBeta:1993[JIT]
+         4 makeNullMove:1140[JIT] < alphaBeta:1728[JIT] < alphaBeta:2011[JIT] < alphaBeta:1993[JIT]
+         2 makeNullMove:1140[JIT] < alphaBeta:1728[JIT] < alphaBeta:1993[JIT] < alphaBeta:1993[JIT]
+   classes {'[S': 8016, 'jdk/incubator/vector/Short512Vector': 674, 'java/util/ArrayList$Itr': 73, 'coeusyk/game/chess/core/models/Board$NullMoveState': 14, '[B': 12}
+h512_t4_jfr-r8 MiB per 500 ms: {0: 140, 500: 418, 1000: 1436, 1500: 2346, 2000: 3228, 2500: 2092, 3000: 2989, 3500: 2756, 4000: 692}
+  after 1000.0 ms: 15541 MiB
+      6932 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:216[JIT] < onMake:149[Inl]
+      6786 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:217[JIT] < onMake:149[Inl]
+       808 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:217[JIT] < onMake:149[JIT]
+       783 copySubAdd:87[Inl] < copySubAdd:463[Inl] < applyFusedMoveDelta:216[JIT] < onMake:149[JIT]
+       233 (no engine frame)
+   classes {'[S': 12623, 'jdk/incubator/vector/Short512Vector': 2685, 'jdk/jfr/consumer/RecordedStackTrace': 72, '[B': 63, '[Ljava/lang/String;': 37}

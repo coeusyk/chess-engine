@@ -1,0 +1,9 @@
+arm                        bad mode | peak median (max) | MiB/s after 2 s, good / bad | nps good / bad
+h512 t4 same avx2           5 of  8 |   774 (  988) |      44 /    6494 |  312367 /  200134
+h512 t4 ops avx2            0 of  8 |   330 (  370) |      58 /       - |  312354 /       -
+h512 t8 same avx2           6 of  8 |  1211 ( 1302) |     127 /   11577 |  243178 /  159440
+h512 t8 ops avx2            0 of  8 |   413 (  452) |      82 /       - |  229346 /       -
+e1 t4 same avx2             0 of  8 |   279 (  324) |      31 /       - |  344725 /       -
+e1 t4 ops avx2              0 of  8 |   271 (  313) |      27 /       - |  336374 /       -
+e1 t8 same avx2             7 of  8 |  1048 ( 1126) |      79 /   11288 |  265915 /  169970
+e1 t8 ops avx2              0 of  8 |   359 (  374) |      62 /       - |  274250 /       -

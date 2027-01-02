@@ -1,0 +1,88 @@
+--- a/NnueAccumulatorVectorOps.java
++++ b/NnueAccumulatorVectorOps.java
+@@ -41,18 +41,33 @@
+     };
+     static final boolean DOT_SUPPORTED = HALF_SPECIES != null && HALF_SPECIES.length() == INT_SPECIES.length();
+ 
++    /** The one class of every vector of {@link #SPECIES}. */
++    private static final Class<? extends ShortVector> FULL = ShortVector.zero(SPECIES).getClass();
++
+     private NnueAccumulatorVectorOps() {
+     }
+ 
++    private static ShortVector load(short[] a, int i) {
++        return FULL.cast(ShortVector.fromArray(SPECIES, a, i));
++    }
++
++    private static ShortVector plus(ShortVector a, ShortVector b) {
++        return FULL.cast(a.add(b));
++    }
++
++    private static ShortVector minus(ShortVector a, ShortVector b) {
++        return FULL.cast(a.sub(b));
++    }
++
+     static void addFeature(short[] acc, int feature, short[] weights) {
+         int width = acc.length;
+         int base = feature * width;
+         int bound = SPECIES.loopBound(width);
+         int i = 0;
+         for (; i < bound; i += SPECIES.length()) {
+-            ShortVector accVec = ShortVector.fromArray(SPECIES, acc, i);
+-            ShortVector weightVec = ShortVector.fromArray(SPECIES, weights, base + i);
+-            accVec.add(weightVec).intoArray(acc, i);
++            ShortVector accVec = load(acc, i);
++            ShortVector weightVec = load(weights, base + i);
++            plus(accVec, weightVec).intoArray(acc, i);
+         }
+         for (; i < width; i++) {
+             acc[i] = (short) (acc[i] + weights[base + i]);
+@@ -65,9 +80,9 @@
+         int bound = SPECIES.loopBound(width);
+         int i = 0;
+         for (; i < bound; i += SPECIES.length()) {
+-            ShortVector accVec = ShortVector.fromArray(SPECIES, acc, i);
+-            ShortVector weightVec = ShortVector.fromArray(SPECIES, weights, base + i);
+-            accVec.sub(weightVec).intoArray(acc, i);
++            ShortVector accVec = load(acc, i);
++            ShortVector weightVec = load(weights, base + i);
++            minus(accVec, weightVec).intoArray(acc, i);
+         }
+         for (; i < width; i++) {
+             acc[i] = (short) (acc[i] - weights[base + i]);
+@@ -82,9 +97,7 @@
+         int bound = SPECIES.loopBound(width);
+         int i = 0;
+         for (; i < bound; i += SPECIES.length()) {
+-            ShortVector v = ShortVector.fromArray(SPECIES, src, i)
+-                    .sub(ShortVector.fromArray(SPECIES, weights, remBase + i))
+-                    .add(ShortVector.fromArray(SPECIES, weights, addBase + i));
++            ShortVector v = plus(minus(load(src, i), load(weights, remBase + i)), load(weights, addBase + i));
+             v.intoArray(dst, i);
+         }
+         for (; i < width; i++) {
+@@ -101,10 +114,7 @@
+         int bound = SPECIES.loopBound(width);
+         int i = 0;
+         for (; i < bound; i += SPECIES.length()) {
+-            ShortVector v = ShortVector.fromArray(SPECIES, src, i)
+-                    .sub(ShortVector.fromArray(SPECIES, weights, r1Base + i))
+-                    .add(ShortVector.fromArray(SPECIES, weights, aBase + i))
+-                    .sub(ShortVector.fromArray(SPECIES, weights, r2Base + i));
++            ShortVector v = minus(plus(minus(load(src, i), load(weights, r1Base + i)), load(weights, aBase + i)), load(weights, r2Base + i));
+             v.intoArray(dst, i);
+         }
+         for (; i < width; i++) {
+@@ -122,11 +132,7 @@
+         int bound = SPECIES.loopBound(width);
+         int i = 0;
+         for (; i < bound; i += SPECIES.length()) {
+-            ShortVector v = ShortVector.fromArray(SPECIES, src, i)
+-                    .sub(ShortVector.fromArray(SPECIES, weights, r1Base + i))
+-                    .add(ShortVector.fromArray(SPECIES, weights, a1Base + i))
+-                    .sub(ShortVector.fromArray(SPECIES, weights, r2Base + i))
+-                    .add(ShortVector.fromArray(SPECIES, weights, a2Base + i));
++            ShortVector v = plus(minus(plus(minus(load(src, i), load(weights, r1Base + i)), load(weights, a1Base + i)), load(weights, r2Base + i)), load(weights, a2Base + i));
+             v.intoArray(dst, i);
+         }
+         for (; i < width; i++) {

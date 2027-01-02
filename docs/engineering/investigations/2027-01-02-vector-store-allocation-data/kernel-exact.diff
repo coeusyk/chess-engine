@@ -1,0 +1,55 @@
+--- a/NnueAccumulatorVectorOps.java
++++ b/NnueAccumulatorVectorOps.java
+@@ -25,6 +25,7 @@
+ final class NnueAccumulatorVectorOps {
+ 
+     private static final VectorSpecies<Short> SPECIES = ShortVector.SPECIES_PREFERRED;
++    private static final Class<? extends ShortVector> EXACT = ShortVector.zero(ShortVector.SPECIES_PREFERRED).getClass();
+     /** Same register size as {@link #SPECIES}, so a short vector widens into two of these. */
+     private static final VectorSpecies<Integer> INT_SPECIES = VectorSpecies.of(int.class, SPECIES.vectorShape());
+     /**
+@@ -52,7 +53,7 @@
+         for (; i < bound; i += SPECIES.length()) {
+             ShortVector accVec = ShortVector.fromArray(SPECIES, acc, i);
+             ShortVector weightVec = ShortVector.fromArray(SPECIES, weights, base + i);
+-            accVec.add(weightVec).intoArray(acc, i);
++            EXACT.cast(accVec.add(weightVec)).intoArray(acc, i);
+         }
+         for (; i < width; i++) {
+             acc[i] = (short) (acc[i] + weights[base + i]);
+@@ -67,7 +68,7 @@
+         for (; i < bound; i += SPECIES.length()) {
+             ShortVector accVec = ShortVector.fromArray(SPECIES, acc, i);
+             ShortVector weightVec = ShortVector.fromArray(SPECIES, weights, base + i);
+-            accVec.sub(weightVec).intoArray(acc, i);
++            EXACT.cast(accVec.sub(weightVec)).intoArray(acc, i);
+         }
+         for (; i < width; i++) {
+             acc[i] = (short) (acc[i] - weights[base + i]);
+@@ -85,7 +86,7 @@
+             ShortVector v = ShortVector.fromArray(SPECIES, src, i)
+                     .sub(ShortVector.fromArray(SPECIES, weights, remBase + i))
+                     .add(ShortVector.fromArray(SPECIES, weights, addBase + i));
+-            v.intoArray(dst, i);
++            EXACT.cast(v).intoArray(dst, i);
+         }
+         for (; i < width; i++) {
+             dst[i] = (short) (src[i] - weights[remBase + i] + weights[addBase + i]);
+@@ -105,7 +106,7 @@
+                     .sub(ShortVector.fromArray(SPECIES, weights, r1Base + i))
+                     .add(ShortVector.fromArray(SPECIES, weights, aBase + i))
+                     .sub(ShortVector.fromArray(SPECIES, weights, r2Base + i));
+-            v.intoArray(dst, i);
++            EXACT.cast(v).intoArray(dst, i);
+         }
+         for (; i < width; i++) {
+             dst[i] = (short) (src[i] - weights[r1Base + i] + weights[aBase + i] - weights[r2Base + i]);
+@@ -127,7 +128,7 @@
+                     .add(ShortVector.fromArray(SPECIES, weights, a1Base + i))
+                     .sub(ShortVector.fromArray(SPECIES, weights, r2Base + i))
+                     .add(ShortVector.fromArray(SPECIES, weights, a2Base + i));
+-            v.intoArray(dst, i);
++            EXACT.cast(v).intoArray(dst, i);
+         }
+         for (; i < width; i++) {
+             dst[i] = (short) (src[i] - weights[r1Base + i] + weights[a1Base + i]

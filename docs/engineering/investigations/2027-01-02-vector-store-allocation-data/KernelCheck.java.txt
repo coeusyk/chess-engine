@@ -1,0 +1,35 @@
+package coeusyk.game.chess.core.eval.nnue;
+
+import java.util.Arrays;
+import java.util.Random;
+
+/** The five accumulator kernels against their scalar references on random data over the whole short range, also at widths with a remainder. */
+public final class KernelCheck {
+    public static void main(String[] args) {
+        Random random = new Random(20270102);
+        long cases = 0;
+        for (int round = 0; round < 40_000; round++) {
+            int width = new int[]{256, 512, 1, 31, 33, 100, 500}[round % 7];
+            short[] weights = shorts(random, width * 6), src = shorts(random, width);
+            int a = random.nextInt(6), b = random.nextInt(6), c = random.nextInt(6), d = random.nextInt(6);
+            short[] x = src.clone(), y = src.clone();
+            NnueAccumulatorVectorOps.addFeature(x, a, weights); NnueEvaluator.addFeatureScalar(y, a, weights); same(x, y);
+            NnueAccumulatorVectorOps.subtractFeature(x, b, weights); NnueEvaluator.subtractFeatureScalar(y, b, weights); same(x, y);
+            NnueAccumulatorVectorOps.copySubAdd(x, src, a, b, weights); NnueEvaluator.copySubAddScalar(y, src, a, b, weights); same(x, y);
+            NnueAccumulatorVectorOps.copySubAddSub(x, src, a, b, c, weights); NnueEvaluator.copySubAddSubScalar(y, src, a, b, c, weights); same(x, y);
+            NnueAccumulatorVectorOps.copySubAddSubAdd(x, src, a, b, c, d, weights); NnueEvaluator.copySubAddSubAddScalar(y, src, a, b, c, d, weights); same(x, y);
+            cases += 5;
+        }
+        System.out.println(cases + " comparisons equal, vectors of " + jdk.incubator.vector.ShortVector.SPECIES_PREFERRED.vectorBitSize() + " bits");
+    }
+
+    private static short[] shorts(Random random, int n) {
+        short[] a = new short[n];
+        for (int i = 0; i < n; i++) a[i] = (short) random.nextInt();
+        return a;
+    }
+
+    private static void same(short[] x, short[] y) {
+        if (!Arrays.equals(x, y)) throw new AssertionError();
+    }
+}

@@ -1,0 +1,4 @@
+200000 comparisons equal, vectors of 512 bits
+200000 comparisons equal, vectors of 256 bits
+200000 comparisons equal, vectors of 128 bits
+200000 comparisons equal, vectors of 64 bits

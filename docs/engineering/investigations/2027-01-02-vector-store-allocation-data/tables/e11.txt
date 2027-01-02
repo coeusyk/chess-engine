@@ -1,0 +1,10 @@
+arm                        bad mode | peak median (max) | MiB/s after 2 s, good / bad | nps good / bad
+h512 t8 none jit            3 of  6 |  1084 ( 1248) |      89 /   14831 |  297784 /  206615
+h512 t8 pollute jit         0 of  6 |   429 (  455) |      89 /       - |  333082 /       -
+h512 t8 warm jit            0 of  6 |   438 (  448) |     151 /       - |  344416 /       -
+h512 t8 same jit            5 of  6 |  1266 ( 1295) |     115 /   14623 |  291465 /  205471
+h512 t8 exact jit           0 of  6 |   486 (  519) |     116 /       - |  320803 /       -
+h512 t8 full jit            0 of  6 |   923 ( 1238) |     111 /       - |  290500 /       -
+e1 t8 same jit              2 of  6 |   443 (  940) |      93 /    4162 |  336471 /  287197
+e1 t8 exact jit             0 of  6 |   412 (  458) |      84 /       - |  339310 /       -
+e1 t8 full jit              0 of  6 |   783 (  833) |     109 /       - |  341279 /       -

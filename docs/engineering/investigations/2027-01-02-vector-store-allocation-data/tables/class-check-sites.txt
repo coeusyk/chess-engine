@@ -1,0 +1,3 @@
+total below 100: 894 traps, 0 virtual calls
+total 100 or more: 0 traps, 554 virtual calls
+highest total with a trap 96 | lowest total with a virtual call 102

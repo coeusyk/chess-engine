@@ -1,0 +1,14 @@
+h512 t4                  20 runs, after the last collection  102 (100 to 105) MiB
+pad512 t4                20 runs, after the last collection  102 (99 to 105) MiB
+h512s1 t4                20 runs, after the last collection  104 (98 to 110) MiB
+e1 t4                    20 runs, after the last collection   99 (97 to 101) MiB
+classical t4             20 runs, after the last collection   79 (76 to 79) MiB
+h512 t1                  20 runs, after the last collection   78 (78 to 79) MiB
+h512 t2                  20 runs, after the last collection   85 (83 to 89) MiB
+h512 t8                  20 runs, after the last collection  137 (130 to 144) MiB
+e1 t8                    20 runs, after the last collection  130 (126 to 134) MiB
+e1 t1                    20 runs, after the last collection   77 (76 to 78) MiB
+pad512 t1                20 runs, after the last collection   78 (78 to 78) MiB
+h512 t4 plain            20 runs, after the last collection   93 (86 to 95) MiB
+classical t8             20 runs, after the last collection   89 (86 to 94) MiB
+h512 t8 plain            20 runs, after the last collection  116 (112 to 121) MiB
