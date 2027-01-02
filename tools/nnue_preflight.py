@@ -193,7 +193,7 @@ def validate_options(config: EngineConfig, advertised: Sequence[str]) -> List[st
         if strict != "true":
             reasons.append("EvalType=NNUE without StrictNnue=true")
     elif eval_file:
-        reasons.append("EvalFile is set but EvalType is not NNUE: the network would never be used")
+        reasons.append("EvalFile is set without EvalType=NNUE: it would never be used, or used without its checks")
     return reasons
 
 
@@ -318,6 +318,8 @@ def preflight(config: EngineConfig, pins: Optional[Pins], *, timeout: float = 20
             raise PreflightError(EXIT_TIMEOUT, ["no uciok within the time limit"])
         advertised = [m.group(1) for m in (_OPTION_LINE.match(l) for l in engine.seen) if m]
         reasons = validate_options(config, advertised)
+        if config.option("EvalType") is None and any(l.startswith("option name EvalType type combo default NNUE") for l in engine.seen):
+            reasons.append("EvalType is not named and this jar starts with NNUE: give this side EvalType=Classical or EvalType=NNUE")
         if reasons:
             raise PreflightError(EXIT_REJECTED, reasons)
         for name, value in config.options:
@@ -378,6 +380,10 @@ def recheck(record: Mapping[str, object], eval_file: Optional[str]) -> None:
         return
     if not eval_file or not Path(eval_file).is_file() or _hash(Path(eval_file)) != record["nnue_sha256"]:
         raise PreflightError(EXIT_PIN, ["the network file changed since it was verified"])
+
+
+UNNAMED_EVALUATOR = ("WARNING: neither side names EvalType, so each jar plays its own default: NNUE since 2027-01-02, Classical "
+                     "before. A change of Classical is not tested by jars that start with NNUE.")
 
 
 def match_pins(args: argparse.Namespace) -> Dict[str, Tuple[str, str]]:

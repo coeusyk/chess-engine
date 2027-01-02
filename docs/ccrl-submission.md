@@ -9,7 +9,7 @@
 | Repository     | Public, https://github.com/coeusyk/chess-engine (GPL-3.0)          |
 | Language       | Java 21+                                                           |
 | Architecture   | Bitboard, Negamax + Alpha-Beta, PVS, aspiration windows, Lazy SMP |
-| Evaluation     | Hand-crafted (HCE) by default, tapered mid/endgame, Texel-tuned parameters. Optional neural network Empyrean I, inside the release JAR |
+| Evaluation     | From v0.11.0 on the neural network Empyrean I, inside the release JAR. Up to v0.10.0 hand-crafted (HCE), tapered mid/endgame, Texel-tuned parameters. Both versions offer the other evaluator through `EvalType` |
 | Tablebases     | Local Syzygy files at the root only, off by default. No probing inside the search. Optional online probe at the root, off by default |
 
 ---

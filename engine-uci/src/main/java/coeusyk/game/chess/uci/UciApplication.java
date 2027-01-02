@@ -227,6 +227,7 @@ public class UciApplication {
         // Fail closed: a missing path, a missing file, an unknown or malformed key or an out-of-range
         // value stops the engine with a message that names the problem, so a tuning run can never
         // play as the baseline by accident.
+        boolean evaluationOverrides = false;
         for (int i = 0; i < args.length; i++) {
             if ("--param-overrides".equals(args[i])) {
                 if (i + 1 >= args.length) {
@@ -249,10 +250,7 @@ public class UciApplication {
                         System.err.println("info string WARNING: CONTEMPT_VALUE has no effect under UCI,"
                                 + " use the Contempt option");
                     }
-                    if (EvalParams.hasEvaluationKey(applied.keySet())) {
-                        System.err.println("info string WARNING: evaluation parameters belong to Classical, which is"
-                                + " not the default evaluator: set EvalType to Classical");
-                    }
+                    evaluationOverrides = EvalParams.hasEvaluationKey(applied.keySet());
                 } catch (IllegalArgumentException e) {
                     failStartup(e.getMessage());
                 }
@@ -277,6 +275,10 @@ public class UciApplication {
             if ("--eval-file".equals(args[i])) {
                 app.evalFile = evalFileValue(args[i + 1]);
             }
+        }
+        if (evaluationOverrides && !"Classical".equalsIgnoreCase(app.evalType)) {
+            System.err.println("info string WARNING: evaluation parameters belong to Classical, which is"
+                    + " not the default evaluator: set EvalType to Classical");
         }
         boolean reportSearchTiming = java.util.Arrays.asList(args).contains("--bench-timing");
         // Diagnostic only: adds a node accounting summary after the bench output, which is otherwise unchanged.

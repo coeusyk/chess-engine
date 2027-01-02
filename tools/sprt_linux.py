@@ -167,7 +167,8 @@ def verify_param_overrides(cc_args: Sequence[str], files: Mapping[int, str], tim
         ignored = [line for line in stderr if "WARNING" in line and "has no effect" in line]
         if ignored:
             raise LauncherError(f"The engine of side {side} accepted but ignores a parameter: {ignored[0][:200]}")
-        if any("evaluation parameters belong to Classical" in line for line in stderr) and "option.EvalType=Classical" not in tokens:
+        if (any("evaluation parameters belong to Classical" in line for line in stderr)
+                and "option.evaltype=classical" not in [t.casefold() for t in tokens]):
             raise LauncherError(f"The engine of side {side} gets evaluation parameters, which only Classical reads: give it EvalType=Classical.")
         echo = next((m for m in map(PARAM_ECHO.match, (l.strip() for l in stderr)) if m), None)
         if echo is None:
@@ -551,6 +552,12 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         verify_evaluator = (any(uuid or sha for uuid, sha in pins.values())
                             or any(option.partition("=")[0].strip() in {"evaltype", "evalfile", "strictnnue"}
                                    and option != "evaltype=classical" for option in evaluator_options))
+        # One side alone naming Classical is checked as well: the other jar may start with NNUE.
+        named = [any(option.partition("=")[0].strip().casefold() == "evaltype" for option in options)
+                 for options in (args.new_option, args.old_option)]
+        verify_evaluator = verify_evaluator or named[0] != named[1]
+        if not any(named):
+            print(preflight.UNNAMED_EVALUATOR, file=sys.stderr)
         nnue_records = preflight.verify_match(cc_args, pins) if verify_evaluator else {}
         if nnue_records:
             args.provenance_path = args.provenance_path or log_out + ".provenance.json"

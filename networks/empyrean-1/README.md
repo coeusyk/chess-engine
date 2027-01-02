@@ -25,4 +25,4 @@ Not published: the optimiser state, the intermediate checkpoints and the trainin
 mvn -pl engine-uci -am package -DskipTests
 ```
 
-Every jar carries the network. Packaging `engine-uci` fails when this folder has no `empyrean-1.nnue` or one whose SHA-256 is not the one above. Compiling and testing do not need the file, and neither do the other modules. `-Dvex.networkDir=DIR` takes the same file from another folder, which must be an absolute path. An engine whose network is missing or changed ends with status 2 and says what to do, and never plays Classical in its place.
+Every jar carries the network. Packaging `engine-uci` fails when this folder has no `empyrean-1.nnue` or one whose SHA-256 is not the one above. Compiling does not need the file, and neither do the other modules. The tests of `engine-uci` that load the network do. `-Dvex.networkDir=DIR` takes the same file from another folder, which must be an absolute path. An engine whose network is missing or changed ends with status 2 and says what to do, and never plays Classical in its place.

@@ -118,8 +118,8 @@ jobs:
           [[ "$BUNDLED" == "$SHA" ]] || fail "$JAR bundles another network"
           bash tools/check_uci_jar.sh "$JAR" "$SHA"
 
-      # Without its network the engine ends at its first search, so packaging has to refuse a missing file and a file that is
-      # not Empyrean I.
+      # Without its network the engine ends at its first search, so packaging has to refuse a missing file, a file that is not
+      # Empyrean I and a build that copies nothing. Each build is clean, because a good copy of an earlier one would be packaged.
       - name: Check that no jar is built without its network
         if: steps.scope.outputs.backend == 'true'
         shell: bash
@@ -129,13 +129,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/no-network" "$RUNNER_TEMP/wrong-network"
           head -c 394828 /dev/zero > "$RUNNER_TEMP/wrong-network/empyrean-1.nnue"
           refuses() {
-            if mvn -B -pl engine-uci -am package -DskipTests -Dvex.networkDir="$1" > "$RUNNER_TEMP/bundling.log" 2>&1; then
+            if mvn -B clean package -pl engine-uci -am -DskipTests "$1" > "$RUNNER_TEMP/bundling.log" 2>&1; then
               fail "a build accepted $1"
             fi
             grep -Fq "$2" "$RUNNER_TEMP/bundling.log" || { cat "$RUNNER_TEMP/bundling.log"; fail "a build with $1 failed for another reason"; }
           }
-          refuses "$RUNNER_TEMP/no-network" "does not exist, so the jar would carry no network"
-          refuses "$RUNNER_TEMP/wrong-network" "is not the network the jar must carry"
+          refuses "-Dvex.networkDir=$RUNNER_TEMP/no-network" "so the jar would carry no network"
+          refuses "-Dvex.networkDir=$RUNNER_TEMP/wrong-network" "is not the network the jar must carry"
+          refuses -Dmaven.resources.skip=true "so the jar would carry no network"
 
       # The "regression", "nnue-mode" and "nnue-golden" tags are not excluded by the default
       # surefire config, so "Build and test modules" above already runs SearchRegressionTest,

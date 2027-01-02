@@ -464,7 +464,7 @@ Written on 2027-01-02, after the owner selected Empyrean I as the default. **Not
 | A GUI: a new engine entry, and an entry that was saved with v0.10.0 and points to the new jar | saved options were never tested | 20 min, by hand |
 | The jar of the release workflow against the qualified one, entry by entry | rule, and the workflow changed | after the tag |
 
-About 4 hours of machine time without matches, and about 9.5 with A, B and C. Writing the registration and its scripts comes before that.
+About 4 hours without matches, with the GUI check by hand, and about 9.5 with A, B and C. Writing the registration and its scripts comes before that.
 
 **The scripts need one repair first.** They select Classical by sending no evaluator option, which is Empyrean I on the new jar: `step1.py` of 2026-12-18 (tactics), the four-thread part of `checks.sh`, `memory_variants.py` and `syzygy_check.py`, and `native.py` of stage 2. The new copies name `EvalType=Classical`, and every Classical run is checked for the absence of the line "NNUE network loaded". The frozen originals are not touched.
 

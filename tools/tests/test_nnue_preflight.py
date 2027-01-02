@@ -45,7 +45,8 @@ FAKE_ENGINE = textwrap.dedent('''
         line = line.strip()
         if line == "uci":
             for name in advertised:
-                print("option name " + name + " type check default false", flush=True)
+                combo = name == "EvalType" and os.environ.get("FAKE_DEFAULT")
+                print("option name " + name + (" type combo default " + combo if combo else " type check default false"), flush=True)
             print("uciok", flush=True)
         elif line.startswith("setoption name "):
             name, _, value = line[len("setoption name "):].partition(" value ")
@@ -138,9 +139,16 @@ class ConfigRejections(Case):
         self.fails(pre.EXIT_REJECTED, self.config([("EvalType", "NNUE"), ("EvalFile", "net.nnue"), ("StrictNnue", "true")]),
                    fragment="absolute path")
 
+    def test_an_unnamed_evaluator_is_rejected_only_where_the_jar_starts_with_nnue(self):
+        with mock.patch.dict(os.environ, {"FAKE_DEFAULT": "NNUE var Classical var NNUE"}):
+            self.fails(pre.EXIT_REJECTED, self.config([("Threads", "1")]), pins=None, fragment="this jar starts with NNUE")
+            self.assertEqual("pass", self.run_pre(self.config([("EvalType", "Classical")]), pins=None)["result"])
+        with mock.patch.dict(os.environ, {"FAKE_DEFAULT": "Classical var Classical var NNUE"}):
+            self.assertEqual("pass", self.run_pre(self.config([("Threads", "1")]), pins=None)["result"])
+
     def test_eval_file_with_a_classical_engine_is_rejected(self):
         self.fails(pre.EXIT_REJECTED, self.config([("EvalType", "Classical"), ("EvalFile", str(self.net))]),
-                   fragment="would never be used")
+                   fragment="without EvalType=NNUE")
 
     def test_nnue_without_strict_is_rejected(self):
         self.fails(pre.EXIT_REJECTED, self.config([("EvalType", "NNUE"), ("EvalFile", str(self.net))]),

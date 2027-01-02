@@ -93,6 +93,7 @@ class Engine:
         self.send("uci")
         self.wait("uciok")
         self.send("setoption name Hash value 16")
+        self.send("setoption name EvalType value Classical")  # as in the recorded results, which used the default of their time
         self.send("isready")
         self.wait("readyok")
 

@@ -105,14 +105,14 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
                 <configuration>
-                    <!-- Copy every time: the check of the network hashes the source file, so a newer, different copy already in
-                         target/classes/nnue must not be kept and packaged instead. -->
+                    <!-- Copy every time, so that a newer but different copy in target/classes/nnue does not stay and fail the
+                         check of the network below. -->
                     <overwrite>true</overwrite>
                 </configuration>
             </plugin>
             <!-- No jar without the network, or with another file: it is the default evaluator, and without it the engine ends at
-                 its first search. Bound to prepare-package, so compiling and testing do not need the file. The other modules
-                 never do. -->
+                 its first search. The check reads the copy that goes into the jar. Bound to prepare-package, so compiling and
+                 the tests that do not load the network work without the file. The other modules never need it. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
@@ -126,16 +126,16 @@
                         </goals>
                         <configuration>
                             <tasks>
-                                <fail message="${vex.networkDir}/empyrean-1.nnue does not exist, so the jar would carry no network. Restore networks/empyrean-1 from the repository, or name its folder with -Dvex.networkDir (an absolute path)">
+                                <fail message="No empyrean-1.nnue was copied from ${vex.networkDir}, so the jar would carry no network. Restore networks/empyrean-1 from the repository, or name its folder with -Dvex.networkDir (an absolute path)">
                                     <condition>
                                         <not>
-                                            <available file="${vex.networkDir}/empyrean-1.nnue" type="file"/>
+                                            <available file="${project.build.outputDirectory}/nnue/empyrean-1.nnue" type="file"/>
                                         </not>
                                     </condition>
                                 </fail>
-                                <checksum file="${vex.networkDir}/empyrean-1.nnue" algorithm="SHA-256"
+                                <checksum file="${project.build.outputDirectory}/nnue/empyrean-1.nnue" algorithm="SHA-256"
                                           property="${vex.networkSha256}" verifyproperty="vex.networkMatches"/>
-                                <fail message="${vex.networkDir}/empyrean-1.nnue is not the network the jar must carry (SHA-256 ${vex.networkSha256})">
+                                <fail message="The empyrean-1.nnue from ${vex.networkDir} is not the network the jar must carry (SHA-256 ${vex.networkSha256})">
                                     <condition>
                                         <not>
                                             <equals arg1="${vex.networkMatches}" arg2="true"/>

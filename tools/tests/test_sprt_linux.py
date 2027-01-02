@@ -463,6 +463,25 @@ class LauncherBehaviour(unittest.TestCase):
             ws.prepare("--new-option", "EvalType=NNUE")
         self.assertFalse((ws.dir / "prepared.json").exists())
 
+    def test_one_side_naming_classical_is_refused_when_the_other_jar_starts_with_nnue(self):
+        ws = Workspace(self)
+        _, _, env = ws.nnue_fixture()
+        ws.env.update(env)
+        for default, side in (("NNUE", "old"), ("NNUE", "new"), ("Classical", "old")):
+            other = "new" if side == "old" else "old"
+            with self.subTest(default=default, unnamed=side), mock.patch.dict(os.environ, {**env, "FAKE_DEFAULT": default}):
+                if default == "Classical":
+                    ws.prepare(f"--{other}-option", "EvalType=Classical")
+                else:
+                    with self.assertRaisesRegex(sprt_linux.LauncherError, f"{side} engine.*starts with NNUE"):
+                        ws.prepare(f"--{other}-option", "EvalType=Classical")
+
+    def test_a_match_without_a_named_evaluator_says_so(self):
+        for options, warned in (((), True), (("--new-option", "EvalType=Classical", "--old-option", "EvalType=Classical"), False)):
+            with self.subTest(options=options), contextlib.redirect_stderr(io.StringIO()) as err:
+                Workspace(self).prepare(*options)
+                self.assertEqual(warned, "neither side names EvalType" in err.getvalue())
+
     def test_old_nnue_prepares_with_the_effective_options_and_pin(self):
         ws = Workspace(self)
         net, sha, env = ws.nnue_fixture()
@@ -676,10 +695,11 @@ class Provenance(unittest.TestCase):
         ws = Workspace(self)
         record, path = self.run_with_provenance(ws, [
             "--new-option", "BookFile=/home/someone/books/book.bin", "--new-option", "EvalType=Classical",
-            "--old-option", "BookFile=C:\\Users\\someone\\book.bin", "--old-option", "SyzygyPath="])
+            "--old-option", "BookFile=C:\\Users\\someone\\book.bin", "--old-option", "SyzygyPath=",
+            "--old-option", "EvalType=Classical"])
         self.assertEqual(record["parameters"]["new_options"],
                          ["BookFile=<path omitted: book.bin>", "EvalType=Classical"])
-        self.assertEqual(record["parameters"]["old_options"], ["BookFile=<path omitted: book.bin>", "SyzygyPath="])
+        self.assertEqual(record["parameters"]["old_options"], ["BookFile=<path omitted: book.bin>", "SyzygyPath=", "EvalType=Classical"])
         self.assertNotIn("someone", path.read_text())
         # the argument manifest, like sprt.ps1's, still carries the real values
         manifest = json.loads((ws.dir / "m.json").read_text())

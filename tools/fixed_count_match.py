@@ -240,6 +240,8 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     # Before the handshake, as in sprt_linux.py: an engine that refuses its parameter file says why only here.
     override_echo = verify_param_overrides(cc_args, override_files) if override_files else {}
     nnue_records = verify_nnue_sides(args, cc_args)
+    if not any(option.partition("=")[0].strip().casefold() == "evaltype" for option in args.new_option + args.old_option):
+        print(nnue_preflight.UNNAMED_EVALUATOR, file=sys.stderr)
     record = build_record(args=args, cutechess=cutechess, java=java, new_jar=new_jar, old_jar=old_jar, book=book,
                           cc_args=cc_args, wsl=sprt_linux.is_wsl(env=env))
     if nnue_records:

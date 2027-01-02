@@ -345,6 +345,14 @@ $verifyEvaluator = ($NewNnueUuid -or $NewNnueSha256 -or $OldNnueUuid -or $OldNnu
     (($NewOptions + $OldOptions) | Where-Object {
         $_ -match '^\s*(EvalType|EvalFile|StrictNnue)\s*(=|$)' -and $_ -ine 'EvalType=Classical'
     }))
+# One side alone naming Classical is checked as well: the other jar may start with NNUE.
+$newNamed = @($NewOptions | Where-Object { $_ -match '^\s*EvalType\s*=' }).Count -gt 0
+$oldNamed = @($OldOptions | Where-Object { $_ -match '^\s*EvalType\s*=' }).Count -gt 0
+if ($newNamed -ne $oldNamed) { $verifyEvaluator = $true }
+if (-not $newNamed -and -not $oldNamed) {
+    Write-Warning ('Neither side names EvalType, so each jar plays its own default: NNUE since 2027-01-02, Classical before. ' +
+        'A change of Classical is not tested by jars that start with NNUE.')
+}
 if ($verifyEvaluator) {
     $python = Get-Command python -ErrorAction SilentlyContinue
     if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
