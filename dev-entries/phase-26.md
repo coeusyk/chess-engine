@@ -10,13 +10,14 @@ The first two entries below were written in `dev-entries/misc.md` on the day the
 
 **Baseline.** The released v0.10.0: Classical is the default evaluator, and Empyrean I is bundled as the optional one.
 
-**Target release.** v0.11.0, only if an improvement is demonstrated.
+**Target release.** v0.11.0, only if an improvement is demonstrated. Since 2027-01-02 that means more playing strength than v0.10.0 with Empyrean I, in addition to the new default.
 
 **Scope.**
 
 - The assessment of `h512_s8_a` as the replacement of Empyrean I.
 - External strength calibration of the released evaluators and, if it qualifies, of `h512_s8_a`.
 - The qualification of a network as the default evaluator.
+- Since 2027-01-02: the cause of the memory use of `h512_s8_a` with four threads and the vector module, and whether the network can be qualified as the next generation after Empyrean I. It has no such name before it is qualified.
 - What a default network needs from the distribution. A plain `java -jar` starts Vex without the vector module, so this includes how Vex is started and packaged.
 
 Replacing the network and adopting a default are two questions with separate gates. A justified replacement of Empyrean I is a result of its own, also when Classical stays the default.
@@ -40,8 +41,9 @@ Replacing the network and adopting a default are two questions with separate gat
 | Default evaluator: matches against Classical without and with the vector module, then a longer control with four threads | played in the night of 2027-01-01, all three passed. The matches for a default are complete | #657, `docs/engineering/investigations/2027-01-01-empyrean-default-matches-results/README.md` |
 | Default evaluator: distribution | assessed from the existing findings. The plain jar with one default for every start is enough, and a download with its own Java runtime is optional | the same |
 | Default evaluator: the owner's decision | Empyrean I is adopted on 2027-01-02, subject to the qualification of the release build | entry below |
-| Default evaluator: the change itself | prepared on `feat/empyrean-default`, in review | entry below |
-| Release qualification of v0.11.0 | planned, not started. Reuse of the matches and the memory need the owner | section 5 of the plan |
+| Default evaluator: the change itself | merged into `develop` with #659 | entry below |
+| Release qualification of v0.11.0 | on hold since 2027-01-02, until an improvement in strength is demonstrated | section 5 of the plan |
+| Memory of `h512_s8_a`: cause and remedies | authorized on 2027-01-02 as an investigation, without an engine change, a match or a new qualification | last entry below |
 
 The external campaign also serves #414 under Parallax (#397). It replaces none of the results recorded there.
 
@@ -51,7 +53,7 @@ The external campaign also serves #414 under Parallax (#397). It replaces none o
 
 **Exit.** The phase ends in one of two ways, by a decision of the owner that is recorded here:
 
-1. v0.11.0 is released with the strongest configuration that met its requirements: a new bundled network, a new default, or both.
+1. v0.11.0 is released with the strongest configuration that met its requirements. Since 2027-01-02 a new default alone is not enough for that: the release has to play stronger than v0.10.0 with Empyrean I.
 2. The phase closes without a release, because neither the replacement nor the default is justified. The decision records the reasons and what stays unresolved.
 
 ### [2027-01-01] Assessment of a default network: registration prepared, nothing run
@@ -216,15 +218,15 @@ The external campaign also serves #414 under Parallax (#397). It replaces none o
 - **`--bench` stays Classical, and a session measures its own evaluator.** The recorded series would have changed its meaning with the default otherwise. The gate tool names the evaluator, records it and refuses to compare two of them.
 - **Parameter tuning names Classical.** SPSA and CLOP never named an evaluator. With the new default the evaluation parameters would have had no effect, and every candidate would have measured as equal. Both pass `EvalType=Classical` now, and the launchers refuse evaluation parameters for any other side.
 - The REST module keeps Classical. It uses the search without the UCI layer and has no network.
-- Whether the performance gate should bind Empyrean I as well, now that most users run it, is a policy question and stays open.
-- **A match that names no evaluator still runs, with a warning.** Two jars that both start with NNUE would test a change of Classical without ever running it. Refusing such a match was tried. It fails 128 tool tests, changes the segmented launcher that was qualified as it is, and refuses a closed release script whose v0.5.7 side has no such option. The owner decides whether the rule is worth that.
+- A release measures the performance of Empyrean I as well, now that most users run it. Classical stays in, and each evaluator has its own baseline (`docs/engineering/performance-regression-gates.md`).
+- **A match that names no evaluator still runs, with a warning.** Two jars that both start with NNUE would test a change of Classical without ever running it. Refusing every such match was tried. It fails 128 tool tests and refuses a closed release script whose v0.5.7 side has no such option. The owner decided for the narrower rule: registered research and qualification matches name both evaluators and have them verified, through strict inputs or a segmented campaign, and general use stays as it was. The preflight judges the network that an engine loads.
 
 **Broke / Fixed:**
 - A session that starts with NNUE announced "transposition table cleared: evaluator changed" at its first search, because the table was marked as Classical's from the start. It has no owner now until the first search.
 - Nine tests had the old default built in and were changed on purpose. Four that used to be skipped in a build with a network now make that case themselves, by taking the network out of the class path.
 - Two independent reviews (Opus 5.6 and Gemini Helium, both read-only and without the author's conclusions) called the first version not ready. Confirmed and repaired:
   - The build checked the source file of the network and not the copy in the jar. With `-Dmaven.resources.skip=true` it succeeded and the jar had no network. CI has this case now.
-  - The preflight passed a side without `EvalType` as if it were Classical. It asks the jar for its default now.
+  - The preflight passed a side without `EvalType` as if it were Classical. It refuses a side that loads a network without naming NNUE now.
   - The warning about evaluation parameters also came with `--bench`, which measures Classical.
   - `rfp_mate_suite.py` and `time_diag_measure.py` would have changed their evaluator. They name Classical.
 - Left as they are: a build that overrides the pinned hash on the command line can still pack another file, which the engine refuses when it starts. Five UCI test classes run on the network now and no longer on Classical, whose search is tested in `engine-core`.
@@ -234,3 +236,13 @@ The external campaign also serves #414 under Parallax (#397). It replaces none o
 - 957 entries in the jar as in v0.10.0. Of the classes only `UciApplication` and `EvalParams` (one new method) differ in their code. At depth 13 all 31 node counts equal those of v0.10.0 with both evaluators (4,119,334 with Classical, 4,010,286 with Empyrean I).
 - A fresh engine answers `isready` after 108 ms with the network and 75 with Classical (WSL, medians of 8). The first move stays inside its time at 50 and 100 ms in every start.
 - `tools/check_uci_jar.sh` passes on the new jar and fails on v0.10.0, on a jar without the network and on another hash.
+
+### [2027-01-02] The release waits for more strength, and the memory of `h512_s8_a` is investigated
+
+**Built:** nothing in the engine.
+
+**Decisions Made:**
+- **v0.11.0 has to be stronger than v0.10.0 with Empyrean I.** The network has been in the jar since v0.9.0, so a user who selects it gains nothing from a new default. The default is adopted on `develop` and ships with the next release that adds strength. No version change, no release candidate and no release qualification is prepared.
+- **`h512_s8_a` is the leading candidate for the next network, and its memory is the first question.** The phase now includes finding the cause of 516 MiB with four threads and the vector module, and whether the network can be qualified after all.
+- **The failed assessment stays as it is.** The registered limit was 368 MiB and one of five rounds reached 516. The measured results, the limits and the decision to skip stage 3 stand. Diagnostic runs of the investigation are no qualification evidence and replace nothing. A new attempt needs its own registration and the owner's approval.
+- Read-only work, temporary instrumentation and bounded diagnostic runs are authorized. Engine changes, training, matches and new qualification attempts are not.

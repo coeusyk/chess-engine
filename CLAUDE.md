@@ -43,11 +43,12 @@ extensions or the folders it touches.
 
 Current phase: 26, NNUE Qualification and Default Adoption, opened on 2027-01-01 from the released
 v0.10.0. It decides whether `h512_s8_a` replaces Empyrean I as the bundled network and whether a network
-becomes the default, and it ends with v0.11.0 or without a release. Scope, state and exit are in
+becomes the default, and it ends with v0.11.0 or without a release. Since 2027-01-02 v0.11.0 has to be measurably
+stronger than v0.10.0 with Empyrean I, and the phase includes the memory investigation of `h512_s8_a`. Scope, state and exit are in
 `dev-entries/phase-26.md`, and the registered rules are in
 `docs/superpowers/plans/2027-01-01-strength-cycle-after-v0100.md`. Empyrean I
-is the default evaluator on `develop` by the owner's decision of 2027-01-02, which ships with v0.11.0 after
-its release qualification. The released v0.10.0 starts with Classical. `h512_s8_a` is the research incumbent, which missed a memory
+is the default evaluator on `develop` by the owner's decision of 2027-01-02 and the qualified incumbent. No release is
+in preparation. The released v0.10.0 starts with Classical. `h512_s8_a` is the research incumbent, which missed a memory
 ceiling of Phase 26 on 2027-01-01 and is not qualified for production. Phase 25, Empyrean, closed on 2026-12-23 without a new default evaluator. Read the closing
 entry and the exit table of `dev-entries/phase-25.md` before NNUE work. Search development is continuous
 research outside the phase, and
@@ -104,7 +105,8 @@ All acceptance criteria must be checked and evidenced in the commit body before 
 ## 6. SPRT Rule
 
 SPRTs run on native Windows by default. When an issue needs one, output the exact `sprt.ps1`
-command and stop — never simulate or skip it.
+command and stop. Never simulate or skip it. A registered match names `EvalType` on both sides and uses `-StrictInputs`
+(`--strict-inputs` in the Python launchers), which verifies the evaluators before the first game.
 
 Threads=1 SPRTs may instead run on the qualified WSL2 setup through `tools/sprt_linux.py`, under
 the controls recorded in `docs/engineering/investigations/2026-11-24-wsl2-operational-qualification.md`

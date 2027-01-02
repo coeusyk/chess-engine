@@ -2,7 +2,7 @@
 
 **Phase:** 26, NNUE Qualification and Default Adoption (`dev-entries/phase-26.md`).
 
-**Status:** the direction, the four stages and the rules of section 4 are approved (2027-01-01, section 8). The start of every stage is a separate approval. Stages 1 and 2 were approved and run on 2027-01-01, with the results in `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md`. `h512_s8_a` passed stage 1 and missed a memory ceiling in stage 2, so its assessment has ended and stage 3 is not played. The owner accepted the measured memory on 2027-01-01. Stage 4 without `h512_s8_a` was approved and played on 2027-01-01, and Empyrean I meets its external criterion. The three matches of section 5 were approved, registered in #657 and played in the following night, and Empyrean I passed all of them (`docs/engineering/investigations/2027-01-01-empyrean-default-matches-results/README.md`). The owner selected Empyrean I as the default on 2027-01-02, subject to the qualification of the release build. The change is prepared, and the plan for that qualification is in section 5. No training so far. The state of each stage is in #653.
+**Status:** the direction, the four stages and the rules of section 4 are approved (2027-01-01, section 8). The start of every stage is a separate approval. Stages 1 and 2 were approved and run on 2027-01-01, with the results in `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md`. `h512_s8_a` passed stage 1 and missed a memory ceiling in stage 2, so its assessment has ended and stage 3 is not played. The owner accepted the measured memory on 2027-01-01. Stage 4 without `h512_s8_a` was approved and played on 2027-01-01, and Empyrean I meets its external criterion. The three matches of section 5 were approved, registered in #657 and played in the following night, and Empyrean I passed all of them (`docs/engineering/investigations/2027-01-01-empyrean-default-matches-results/README.md`). The owner selected Empyrean I as the default on 2027-01-02, subject to the qualification of the release build. The change is #659. On the same day the owner put the release on hold until Vex is measurably stronger than v0.10.0 with Empyrean I, and asked for an investigation of the memory of `h512_s8_a`. No training so far. The state of each stage is in #653.
 
 **Objective:** the strongest practical Vex for a user who downloads it and changes nothing.
 
@@ -434,18 +434,11 @@ If `h512_s8_a` is the candidate and ships in the plain jar as the optional netwo
 
 ### Release qualification of v0.11.0
 
-Written on 2027-01-02, after the owner selected Empyrean I as the default. **Nothing of it is started or authorized.** The procedure is that of v0.10.0 (`docs/releases/v0.10.0-readiness-2.md`, sections 3 to 9, and `docs/releases/v0.10.0-checklist.md`). Its rules and limits stay in force. This section names what differs.
+**On hold since 2027-01-02.** The owner changed the objective of the release on that day: v0.11.0 has to play measurably stronger than v0.10.0 with Empyrean I, and the new default comes on top of that. No such improvement exists yet, so there is no build to qualify. Nothing of this section is started or authorized.
 
-**The build to qualify.** v0.11.0 contains the released v0.10.0 and the change of the default. Before the freeze, the implementation is merged, the version is raised in all POMs, and the card, the changelog section and the README are written. An engine change after that is a new candidate.
+The section was written for a release that only changes the default. It stays as the list of what that change adds to the procedure of v0.10.0 (`docs/releases/v0.10.0-readiness-2.md`, sections 3 to 9, and `docs/releases/v0.10.0-checklist.md`), whose rules and limits stay in force. The change of the default leaves the search, both evaluators and the network as they are in v0.10.0. New are the default, the build of the jar, the release workflow and the messages.
 
-**What changed and what did not.** The search, both evaluators and the network are the classes and bytes of v0.10.0. The default, the build of the jar, the release workflow and the messages are new.
-
-| Evidence that can be reused | Condition |
-|---|---|
-| The three matches for the default, the external campaign, and matches A, B and C of v0.10.0 | every class outside `UciApplication`, `BenchRunner`, `BundledNetwork` and `EvalParams` is equal to the v0.10.0 jar byte for byte, the network is equal, and both evaluators visit the same nodes on the 31 bench positions at depth 13. The owner approves the reuse |
-| The fresh suite of stage 1 | the same. It is used up and cannot be searched again as a fresh one |
-
-**A decision is needed about matches A, B and C.** The procedure plays the new build against the last release with the same evaluator on both sides. Here both sides would run the same search, so A cannot show a gain and B and C would measure noise, for 5.6 hours. The recommendation is to reuse the matches above under their condition. Without the owner's word the three are played as the procedure says.
+**Matches.** The completed matches stay valid evidence for the default and are not repeated because the default changed (decided by the owner on 2027-01-02). That covers the three matches against Classical, the external campaign and matches A, B and C of v0.10.0. The condition is that every class outside `UciApplication`, `BenchRunner`, `BundledNetwork` and `EvalParams` is equal to the v0.10.0 jar byte for byte, that the network is equal, and that both evaluators visit the same nodes on the 31 bench positions at depth 13. An improvement in the search, an evaluator or the network breaks that condition on purpose. Its release then plays the games of the release rule against v0.10.0 with Empyrean I, under a registration of its own. The fresh suite of stage 1 is used up either way.
 
 **What is checked again on the new jar**
 
@@ -464,13 +457,13 @@ Written on 2027-01-02, after the owner selected Empyrean I as the default. **Not
 | A GUI: a new engine entry, and an entry that was saved with v0.10.0 and points to the new jar | saved options were never tested | 20 min, by hand |
 | The jar of the release workflow against the qualified one, entry by entry | rule, and the workflow changed | after the tag |
 
-About 4 hours without matches, with the GUI check by hand, and about 9.5 with A, B and C. Writing the registration and its scripts comes before that.
+About 4 hours without matches, with the GUI check by hand. Writing the registration and its scripts comes before that.
 
 **The scripts need one repair first.** They select Classical by sending no evaluator option, which is Empyrean I on the new jar: `step1.py` of 2026-12-18 (tactics), the four-thread part of `checks.sh`, `memory_variants.py` and `syzygy_check.py`, and `native.py` of stage 2. The new copies name `EvalType=Classical`, and every Classical run is checked for the absence of the line "NNUE network loaded". The frozen originals are not touched.
 
-**Memory needs a new acceptance.** The classes are equal, so figures like those of stage 2 are expected: Classical 12.4 MiB above its anchor with four threads, Empyrean I 17.1 to 20.3 above it in three configurations, and up to 72.9 MiB above Classical. All of that lies above the allowance and inside the ceilings. The owner decides on the new report. A missed ceiling ends the candidate.
+**Memory needs a new acceptance.** With equal classes, figures like those of stage 2 are expected: Classical 12.4 MiB above its anchor with four threads, Empyrean I 17.1 to 20.3 above it in three configurations, and up to 72.9 MiB above Classical. All of that lies above the allowance and inside the ceilings. The owner decides on the new report. A missed ceiling ends the candidate.
 
-**What stays with the owner:** the merge of the implementation, the reuse of the matches, the start of the qualification, the acceptance of the memory, the GUI check by hand, the promotion to master, the tag, the run of the release workflow and the publication. The workflow is started without `-f network=...` now, because that input is gone.
+**What stays with the owner:** the start of the qualification, the acceptance of the memory, the GUI check by hand, the promotion to master, the tag, the run of the release workflow and the publication. The workflow is started without `-f network=...` now, because that input is gone.
 
 ### Can a user get full speed without JVM flags?
 
@@ -530,7 +523,16 @@ What would order them: a clear gain of `h512_s8_a` in stages 3 and 4 speaks for 
 2. The rehearsal of section 4.10. Done on 2027-01-01: the first run failed, its repairs were merged (#652), and the second run passed.
 3. The start of each stage. Stage 1 needs the registration on GitHub and no rehearsal. Stages 2 to 4 follow the rehearsal.
 4. After stage 2: accept or refuse the measured memory where it is above an anchor, and the additional memory of each network as the default. For Empyrean I about 15 MiB above its anchor are expected.
-5. After the batch: the default, the match without vector support, the other steps of section 5, and the download with a bundled runtime. Done up to the default itself, which was selected on 2027-01-02. The release qualification of section 5 is open, and the bundled runtime is not authorized.
+5. After the batch: the default, the match without vector support, the other steps of section 5, and the download with a bundled runtime. Done up to the default itself, which was selected on 2027-01-02. The release qualification of section 5 is on hold, and the bundled runtime is not authorized.
+
+**Decided on 2027-01-02**
+
+- Empyrean I is the default evaluator on `develop`, and it stays the qualified incumbent.
+- v0.11.0 has to show more playing strength than v0.10.0 with Empyrean I. The new default alone is no release.
+- Completed matches are kept and not repeated because of the new default.
+- A release measures the performance of Empyrean I and of Classical. Each has its own baseline.
+- Registered research and qualification matches name the evaluator of both sides, and the launcher verifies it. Other uses of the launchers keep working.
+- The memory of `h512_s8_a` is investigated. The failed assessment of section 4 stays closed: its figures, its limits and the decision to skip stage 3 stand as they are. A new attempt needs a new registration.
 
 ## 9. Sources
 
@@ -555,7 +557,7 @@ What would order them: a clear gain of `h512_s8_a` in stages 3 and 4 speaks for 
 - **Stage 2, 2027-01-01:** the first session was void because of the host, and the second one is valid. `h512_s8_a` misses the ceiling with four threads (516 MiB in one round, limit 368). Empyrean I keeps every limit
 - **Stage 4, 2027-01-01:** 1,100 games without `h512_s8_a`, all eight blocks valid, no repetition. Empyrean I scores 0.57 per game more than Classical on the 50 shared openings against chess22k (0.47 to 0.67), so the external criterion is met. The results folder has every score
 - **Matches of section 5, 2027-01-01 to 2027-01-02:** Empyrean I against Classical without the vector module (H1 after 196 games), with it (H1 after 128 games), and 100 games at 60+0.6 with four threads (92.0 percent, no fault). The first start of the last one was void before an engine ran, and its one repetition counts. The outcome is the row H1 of section 5: one default for every start
-- **The default, 2027-01-02:** the owner selected Empyrean I for every start, subject to the qualification of the release build. The implementation is on `feat/empyrean-default`, and section 5 has the plan for the qualification
+- **The default, 2027-01-02:** the owner selected Empyrean I for every start, subject to the qualification of the release build. The implementation is #659. The release it was planned for is on hold (section 5)
 - **Independent review, 2027-01-01:** two fresh, read-only reviewers (Opus 5.6 and Gemini, both at high effort) got the rules, the evidence and the tooling without this plan. The Gemini line took part in earlier work on Empyrean, so its independence is limited. Both found the statistics and the equality of the sides right. What they found wrong, and what was done:
 
 | Finding | By | Done |
