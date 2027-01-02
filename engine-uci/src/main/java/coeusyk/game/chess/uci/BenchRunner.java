@@ -20,10 +20,14 @@ import java.util.function.Supplier;
  * <pre>
  *   java -jar engine-uci-shaded.jar --bench [depth]
  *   java -jar engine-uci-shaded.jar --bench-raw [depth] --bench-timing
- *   java -jar engine-uci-shaded.jar --bench [depth] --eval-type NNUE --eval-file &lt;path&gt;
+ *   java -jar engine-uci-shaded.jar --bench [depth] --eval-type NNUE [--eval-file &lt;path&gt;]
  *   # or, inside a UCI session:
  *   bench [depth]
  * </pre>
+ *
+ * <p>The command line measures Classical unless {@code --eval-type} names NNUE, so that the recorded series stay
+ * comparable. Inside a session {@code bench} measures the evaluator of the session, which is NNUE by default. The
+ * first line of the output names the evaluator either way, and node counts of two evaluators are never compared.
  *
  * <p><b>NPS is hardware-dependent</b> and varies with CPU speed, JIT warmup,
  * and OS scheduling. It must NOT be used as a pass/fail gate. Use node counts
@@ -118,7 +122,7 @@ public class BenchRunner {
     };
 
     /**
-     * Run the benchmark at the given depth using the default (Classical) evaluator.
+     * Run the benchmark at the given depth with Classical.
      *
      * @param depth search depth; must be in [1, 127]
      */

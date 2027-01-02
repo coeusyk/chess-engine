@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -300,6 +301,11 @@ public final class EvalParams {
             }
         }
         return off;
+    }
+
+    /** True when one of the keys belongs to the Classical evaluation: no search constant and none of the contempt keys. */
+    public static boolean hasEvaluationKey(Collection<String> keys) {
+        return SPECS.stream().map(Spec::key).anyMatch(key -> !key.startsWith("CONTEMPT_") && keys.contains(key));
     }
 
     /**

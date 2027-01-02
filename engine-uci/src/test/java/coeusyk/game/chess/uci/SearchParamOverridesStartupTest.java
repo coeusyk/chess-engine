@@ -69,6 +69,14 @@ class SearchParamOverridesStartupTest {
         assertFalse(run(null).stderr().contains("off production"));
     }
 
+    /** The default evaluator is the network, which does not read them, so a tuning run that forgets EvalType would be flat. */
+    @Test
+    void evaluationKeysAreNamedAsClassicalOnlyAndSearchKeysAreNot() throws Exception {
+        String warning = "evaluation parameters belong to Classical";
+        assertTrue(run("RFP_MARGIN=90\nTEMPO=18\n").stderr().contains(warning));
+        assertFalse(run("RFP_MARGIN=90\nCONTEMPT_THRESHOLD=10\n").stderr().contains(warning));
+    }
+
     @Test
     void anOutOfRangeSearchValueStopsTheEngineAndNamesTheKey() throws Exception {
         Run r = run("RFP_MARGIN=0\n");

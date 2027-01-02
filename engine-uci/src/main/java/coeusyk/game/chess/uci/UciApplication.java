@@ -54,22 +54,22 @@ public class UciApplication {
     private String playedCommand;
     private int multiPV = 1;
     private int pawnHashSizeMb = 1;
-    // "NNUE" is accepted at setoption time; whether a search actually uses NNUE is
-    // resolved lazily at go-time (resolveNnueNetworkForSearch), since EvalFile may
-    // not be set yet. An NNUE request never falls back to Classical: a named EvalFile that
+    // NNUE with the bundled Empyrean I is the default, with and without the vector module. The network is
+    // resolved at the first isready or go (resolveNnueNetworkForSearch), since EvalType and EvalFile may
+    // not be set yet before that. NNUE never falls back to Classical, as the default too: a named EvalFile that
     // fails to load, or a missing or changed bundled network (empty EvalFile), ends the
     // engine with status 2 and a reason.
     // Volatile because the search worker resolves the network after the command thread has applied later options.
-    private volatile String evalType = "Classical";
+    private volatile String evalType = "NNUE";
     private volatile String evalFile = "";
     // PR C-3 (issue #187): gates the sampled rebuild assertion inside NnueEvaluator's
     // onMake (zero overhead when false) and the nnue features/acc/verify UCI commands.
     private boolean nnueDebug = false;
-    // Accepted so existing launchers keep working. An explicit NNUE request now always fails closed: an
-    // engine told EvalType=NNUE that cannot use the requested network (named or bundled) ends the process
+    // Accepted so existing launchers keep working. NNUE always fails closed: an engine that cannot use
+    // the network it needs (named or bundled) ends the process
     // (status 2) instead of falling back to Classical, whatever this says. The only thing it still adds is
     // the same exit for an unknown EvalType value. The engine only covers what it is told: an option that
-    // arrives under a misspelled name is ignored under the UCI rules and leaves Classical selected.
+    // arrives under a misspelled name is ignored under the UCI rules and leaves the default selected.
     private volatile boolean strictNnue = false;
     // The raw value of the last EvalType setoption that was neither Classical nor NNUE (null once a
     // valid value has been set). Only strict mode acts on it.
@@ -172,10 +172,11 @@ public class UciApplication {
     private volatile GoSession session;
     /**
      * Identity of the evaluator the shared transposition table currently holds scores for: "Classical" or
-     * "NNUE:" plus the file path and the network's UUID. Written only by a search worker, before it starts any helper and
+     * "NNUE:" plus the file path and the network's UUID, or null before the first search, when the table is empty.
+     * Written only by a search worker, before it starts any helper and
      * after the previous worker has been joined, so no extra synchronization is needed (issue #259).
      */
-    private String tableEvaluatorIdentity = "Classical";
+    private String tableEvaluatorIdentity;
     /** Wakes a worker that is holding its bestmove back. Always set the flag first, then notify under this lock. */
     private final Object holdMonitor = new Object();
 
@@ -248,6 +249,10 @@ public class UciApplication {
                         System.err.println("info string WARNING: CONTEMPT_VALUE has no effect under UCI,"
                                 + " use the Contempt option");
                     }
+                    if (EvalParams.hasEvaluationKey(applied.keySet())) {
+                        System.err.println("info string WARNING: evaluation parameters belong to Classical, which is"
+                                + " not the default evaluator: set EvalType to Classical");
+                    }
                 } catch (IllegalArgumentException e) {
                     failStartup(e.getMessage());
                 }
@@ -255,6 +260,12 @@ public class UciApplication {
             }
         }
         UciApplication app = new UciApplication();
+        // --bench and --bench-raw measure Classical unless --eval-type says otherwise, whatever the default evaluator
+        // of a session is: the recorded benchmark series are Classical's. The first line of the output names the evaluator.
+        List<String> argList = List.of(args);
+        if (argList.contains("--bench") || argList.contains("--bench-raw")) {
+            app.evalType = "Classical";
+        }
         // Issue #206: evaluator selection in the benchmark path. Only meaningful
         // combined with --bench; setting these on a normal UCI-session launch is
         // harmless (the same fields setoption already assigns during a session).
@@ -338,7 +349,7 @@ public class UciApplication {
                 System.out.println("option name BookDepth type spin default 20 min 0 max 50");
                 System.out.println("option name BookVariance type spin default 50 min 0 max 100");
                 System.out.println("option name Contempt type spin default 0 min 0 max 200");
-                System.out.println("option name EvalType type combo default Classical var Classical var NNUE");
+                System.out.println("option name EvalType type combo default NNUE var Classical var NNUE");
                 System.out.println("option name EvalFile type string default <empty>");
                 System.out.println("option name NnueDebug type check default false");
                 System.out.println("option name StrictNnue type check default false");
@@ -852,8 +863,10 @@ public class UciApplication {
     private String unavailableReason(Exception e) {
         String why = e.getMessage() != null ? e.getMessage() : e.toString(); // an empty file has no message
         return evalFile.isEmpty()
-                ? "EvalType=NNUE was requested, EvalFile is not set and " + why
-                : "cannot load EvalFile '" + evalFile + "': " + why;
+                ? "EvalType is NNUE, EvalFile is not set and " + why
+                        + ". Use a complete engine-uci jar, name a network file in EvalFile, or set EvalType to Classical"
+                : "cannot load EvalFile '" + evalFile + "': " + why
+                        + ". Correct EvalFile, clear it to use the bundled network, or set EvalType to Classical";
     }
 
     private void openNewBook() {
@@ -908,8 +921,8 @@ public class UciApplication {
     }
 
     /**
-     * Why the evaluator the options ask for cannot be used, or null when the request can be honoured. An explicit
-     * NNUE request, whether it names a network or asks for the bundled one, never falls back to Classical, so this
+     * Why the evaluator the options ask for cannot be used, or null when the request can be honoured. NNUE, whether by
+     * default or by request and with a named or the bundled network, never falls back to Classical, so this
      * does not depend on {@code StrictNnue}. That option only adds the check of an unknown {@code EvalType} value.
      * A network that loads is cached exactly as the normal resolver does, so the search that follows uses it
      * without reading the file again.
@@ -1136,12 +1149,12 @@ public class UciApplication {
             String evaluatorIdentity = nnueNetworkForSearch == null
                     ? "Classical" : "NNUE:" + evalFile + "#" + nnueNetworkForSearch.networkUuid()
                             + (NnueEvaluator.isRookAndBishopAgainstRook(searchBoard) ? "#rook and bishop against rook" : "");
-            if (!evaluatorIdentity.equals(tableEvaluatorIdentity)) {
+            if (tableEvaluatorIdentity != null && !evaluatorIdentity.equals(tableEvaluatorIdentity)) {
                 sharedTT.clear();
                 clearQuietHistories();
-                tableEvaluatorIdentity = evaluatorIdentity;
                 System.out.println("info string transposition table cleared: evaluator changed");
             }
+            tableEvaluatorIdentity = evaluatorIdentity;
             // --- Lazy SMP: launch N-1 helper threads before the main search ---
             // Each helper runs an independent iterative-deepening loop on its own
             // Board copy, all sharing the same TranspositionTable.  Helpers stop

@@ -1,19 +1,11 @@
 name: Release Chess Engine
 
 on:
+  # No inputs: every release jar carries Empyrean I, the default evaluator, from networks/empyrean-1/ in the tagged source, and
+  # the build accepts it only when its SHA-256 is the one engine-uci/pom.xml pins. The build job uploads the jar as an Actions
+  # artifact, which any signed-in GitHub user can download from this public repository for the artifact's retention, before
+  # the draft is published.
   workflow_dispatch:
-    inputs:
-      # empyrean-1 (the default from 0.9.0, whose release notes describe it): the jar with Empyrean I bundled from
-      # networks/empyrean-1/ in the tagged source, accepted only if its SHA-256 is the one engine-uci/pom.xml pins.
-      # none: the Classical-only jar, chosen explicitly. Classical stays the default evaluator in both. The build job uploads the jar as an Actions artifact, which any signed-in GitHub user can
-      # download from this public repository for the artifact's retention, before the draft is published.
-      network:
-        description: Network to bundle in the jar
-        type: choice
-        options:
-          - empyrean-1
-          - none
-        default: empyrean-1
 
 concurrency:
   group: release-${{ github.ref }}
@@ -92,46 +84,26 @@ jobs:
             echo "source=$GITHUB_SHA"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Select the network
+      # The hash that the build, BundledNetwork, the checks below, the manifest and the publisher all have to agree on.
+      - name: Read the pinned hash of the network
         id: network
         shell: bash
-        env:
-          NETWORK: ${{ inputs.network }}
         run: |
           set -euo pipefail
-          case "$NETWORK" in
-            none)
-              echo "sha256=" >> "$GITHUB_OUTPUT"
-              ;;
-            empyrean-1)
-              # The bundling profile's pinned hash, the one the build and BundledNetwork check again.
-              SHA="$(mvn -q -f engine-uci/pom.xml help:evaluate -Dexpression=vex.networkSha256 -DforceStdout -Dvex.networkDir=unused)"
-              if [[ ! "$SHA" =~ ^[0-9a-f]{64}$ ]]; then
-                echo "engine-uci/pom.xml gives no network SHA-256 for the bundled-network profile." >&2
-                exit 1
-              fi
-              echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "Unknown network '$NETWORK'." >&2
-              exit 1
-              ;;
-          esac
+          SHA="$(mvn -q -f engine-uci/pom.xml help:evaluate -Dexpression=vex.networkSha256 -DforceStdout)"
+          if [[ ! "$SHA" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "engine-uci/pom.xml gives no network SHA-256." >&2
+            exit 1
+          fi
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
 
       - name: Build and verify all modules
         shell: bash
-        env:
-          NETWORK_SHA256: ${{ steps.network.outputs.sha256 }}
         run: |
           set -euo pipefail
           # The log keeps the shade plugin's list of the libraries it put in the jar, which the sources step reads.
-          if [[ -n "$NETWORK_SHA256" ]]; then
-            # The network is part of the tagged source. engine-uci's validate refuses a missing file or one that is not
-            # the pinned network, before engine-uci's tests and packaging (engine-core is built and tested first).
-            mvn -B clean verify -Dvex.networkDir="$PWD/networks/empyrean-1" 2>&1 | tee "$RUNNER_TEMP/build.log"
-          else
-            mvn -B clean verify 2>&1 | tee "$RUNNER_TEMP/build.log"
-          fi
+          # engine-uci refuses to package a jar whose network is missing or is not the pinned one.
+          mvn -B clean verify 2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Run the CI regression groups
         run: |
@@ -156,15 +128,11 @@ jobs:
                        META-INF/LICENSE META-INF/NOTICE META-INF/licenses/SLF4J-MIT.txt META-INF/licenses/Fathom-MIT.txt; do
             grep -Fxq "$ENTRY" <<< "$ENTRIES" || fail "$JAR has no $ENTRY"
           done
-          if [[ -n "$NETWORK_SHA256" ]]; then
-            # The network is GPL-3.0 like the rest of the jar (META-INF/LICENSE, NOTICE), so nnue/ holds it alone.
-            NNUE="$(grep '^nnue/.' <<< "$ENTRIES" || true)"
-            [[ "$NNUE" == "nnue/empyrean-1.nnue" ]] || fail "$JAR must carry exactly nnue/empyrean-1.nnue under nnue/, not: ${NNUE:-nothing}"
-            BUNDLED="$(unzip -p "$JAR" nnue/empyrean-1.nnue | sha256sum | cut -d' ' -f1)"
-            [[ "$BUNDLED" == "$NETWORK_SHA256" ]] || fail "$JAR bundles a network with SHA-256 $BUNDLED, not $NETWORK_SHA256"
-          elif grep -q '^nnue/' <<< "$ENTRIES"; then
-            fail "$JAR carries nnue/ entries although no network was selected"
-          fi
+          # The network is GPL-3.0 like the rest of the jar (META-INF/LICENSE, NOTICE), so nnue/ holds it alone.
+          NNUE="$(grep '^nnue/.' <<< "$ENTRIES" || true)"
+          [[ "$NNUE" == "nnue/empyrean-1.nnue" ]] || fail "$JAR must carry exactly nnue/empyrean-1.nnue under nnue/, not: ${NNUE:-nothing}"
+          BUNDLED="$(unzip -p "$JAR" nnue/empyrean-1.nnue | sha256sum | cut -d' ' -f1)"
+          [[ "$BUNDLED" == "$NETWORK_SHA256" ]] || fail "$JAR bundles a network with SHA-256 $BUNDLED, not $NETWORK_SHA256"
           echo "path=$JAR" >> "$GITHUB_OUTPUT"
 
       # The corresponding source of every third-party library shaded into the jar, attached to the release so it does
@@ -218,44 +186,14 @@ jobs:
           done <<< "$SHADED"
           ls -lR "$OUT"
 
-      # Two fresh engines: one on the defaults, one asked for NNUE. Classical must be the default and must not load a
-      # network. An explicit NNUE request must load exactly the selected network, or end with status 2 when none is
-      # bundled, and never fall back to Classical.
+      # Fresh engines, in a plain java -jar and with the vector module: the default has to load exactly the pinned network, and
+      # EvalType=Classical has to play without one.
       - name: Smoke-test the UCI protocol
         shell: bash
         env:
           JAR: ${{ steps.jar.outputs.path }}
           NETWORK_SHA256: ${{ steps.network.outputs.sha256 }}
-        run: |
-          set -euo pipefail
-          fail() { echo "$*" >&2; exit 1; }
-          session() {
-            { printf '%s\n' "$@"; sleep 4; echo quit; } | timeout 30s java --add-modules jdk.incubator.vector -jar "$JAR" 2>&1
-          }
-          DEFAULT="$(session uci isready 'position startpos' 'go depth 2')"
-          echo "$DEFAULT"
-          grep -Fxq 'uciok' <<< "$DEFAULT" || fail "no uciok"
-          grep -Fxq 'readyok' <<< "$DEFAULT" || fail "no readyok"
-          grep -Fxq 'option name EvalType type combo default Classical var Classical var NNUE' <<< "$DEFAULT" \
-            || fail "Classical is not the default evaluator"
-          grep -q '^bestmove ' <<< "$DEFAULT" || fail "no bestmove on the defaults"
-          if grep -q 'NNUE network loaded' <<< "$DEFAULT"; then fail "the defaults loaded a network"; fi
-          set +e
-          NNUE="$(session uci 'setoption name EvalType value NNUE' isready 'position startpos' 'go depth 2')"
-          STATUS=$?
-          set -e
-          echo "$NNUE"
-          if [[ -n "$NETWORK_SHA256" ]]; then
-            [[ $STATUS -eq 0 ]] || fail "EvalType=NNUE ended with status $STATUS"
-            grep -Fxq "info string NNUE network sha256 $NETWORK_SHA256 (bundled)" <<< "$NNUE" \
-              || fail "EvalType=NNUE did not load the bundled network $NETWORK_SHA256"
-            grep -Fxq 'readyok' <<< "$NNUE" || fail "no readyok with EvalType=NNUE"
-            grep -q '^bestmove ' <<< "$NNUE" || fail "no bestmove with EvalType=NNUE"
-          else
-            [[ $STATUS -eq 2 ]] || fail "EvalType=NNUE on a jar without a network ended with status $STATUS, not 2"
-            grep -q '^info string NNUE network unavailable' <<< "$NNUE" || fail "no reason for the refused NNUE request"
-            if grep -q '^bestmove ' <<< "$NNUE"; then fail "the refused NNUE request played a move"; fi
-          fi
+        run: bash tools/check_uci_jar.sh "$JAR" "$NETWORK_SHA256"
 
       - name: Extract release notes from CHANGELOG.md
         id: notes
@@ -324,7 +262,7 @@ jobs:
               "minimum_java_version": 21,
               "artifact": jar_name,
               "sha256": jar_digest,
-              "network_sha256": os.environ.get("NETWORK_SHA256") or None,
+              "network_sha256": os.environ["NETWORK_SHA256"],
           }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           # One stored zip of the shaded libraries' sources jars, with fixed entry times so its bytes depend only on them.
           # Entries are <groupId>/<artifactId>-<version>-sources.jar, so two groups' artifacts cannot collide.
@@ -424,8 +362,8 @@ jobs:
               require(re.fullmatch(r"[0-9a-f]{40}", source), "Invalid source commit")
               version = tag[1:]
               jar_name = f"engine-uci-{version}.jar"
-              network = os.environ.get("NETWORK_SHA256") or None
-              require(network is None or re.fullmatch(r"[0-9a-f]{64}", network), "Invalid network digest")
+              network = os.environ["NETWORK_SHA256"]
+              require(re.fullmatch(r"[0-9a-f]{64}", network), "Invalid network digest")
               directory = pathlib.Path(os.environ["ASSET_DIR"])
               expected = {
                   jar_name: os.environ["JAR_SHA256"],

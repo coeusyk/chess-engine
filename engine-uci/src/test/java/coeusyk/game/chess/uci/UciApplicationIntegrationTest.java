@@ -303,7 +303,7 @@ class UciApplicationIntegrationTest {
 
         harness.send("uci");
         assertNotNull(harness.awaitLine(
-                "option name EvalType type combo default Classical var Classical var NNUE",
+                "option name EvalType type combo default NNUE var Classical var NNUE",
                 Duration.ofSeconds(2)),
                 "EvalType option not advertised");
         assertNotNull(harness.awaitLine(
@@ -387,6 +387,7 @@ class UciApplicationIntegrationTest {
     void evalCommandInClassicalModeReturnsBreakdown() throws Exception {
         harness = UciHarness.start();
 
+        harness.send("setoption name EvalType value Classical");
         harness.send("position startpos");
         harness.send("eval");
 
@@ -430,15 +431,16 @@ class UciApplicationIntegrationTest {
     }
 
     @Test
-    void evalFileAloneIsInertWhileEvalTypeStaysClassical() throws Exception {
+    void evalFileIsInertWhileEvalTypeIsClassical() throws Exception {
         harness = UciHarness.start();
 
+        harness.send("setoption name EvalType value Classical");
         harness.send("setoption name EvalFile value some-network.nnue");
         harness.send("isready");
         assertNotNull(harness.awaitLine("readyok", Duration.ofSeconds(2)),
                 "Engine did not remain responsive after setting EvalFile");
 
-        // EvalType defaults to Classical, so EvalFile (even pointing at a file that
+        // With Classical selected, EvalFile (even pointing at a file that
         // doesn't exist) is never consulted — no load attempt, no fallback string.
         harness.send("position startpos");
         harness.send("go depth 2");
@@ -479,6 +481,7 @@ class UciApplicationIntegrationTest {
     void nnueDebugCommandsRejectedWhenEvalTypeIsClassical() throws Exception {
         harness = UciHarness.start();
         harness.send("setoption name NnueDebug value true");
+        harness.send("setoption name EvalType value Classical");
         harness.send("position startpos");
         harness.send("nnue acc");
 

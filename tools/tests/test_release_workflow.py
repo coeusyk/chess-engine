@@ -28,6 +28,7 @@ def python_code(item):
 PUBLISHER = python_code(step(RELEASE, "publish", "Verify bundle and create or resume the draft"))
 PREPARE = python_code(step(RELEASE, "build", "Prepare versioned JAR, checksum, and source manifest"))
 SCOPE = python_code(step(CI, "build-and-test", "Determine backend scope"))
+JAR_CHECK = ROOT / "tools/check_uci_jar.sh"
 
 
 class WorkflowContracts(unittest.TestCase):
@@ -121,7 +122,15 @@ esac
         self.assertEqual(job["runs-on"], "windows-latest")
         self.assertNotIn("if", job)
         self.assertIn("mvn -B clean package -pl engine-uci -am", step(CI, "windows", "Build the jar")["run"])
-        self.assertIn("--add-modules jdk.incubator.vector -jar", step(CI, "windows", "Play two moves under a clock")["run"])
+        self.assertIn('for MODULE in "" "--add-modules jdk.incubator.vector"; do', step(CI, "windows", "Play two moves under a clock")["run"])
+
+    def test_every_built_jar_is_started_plainly_and_with_the_vector_module(self):
+        for workflow, job, name in ((CI, "build-and-test", "Check the jar's licence files, its network and both starts"),
+                                    (CI, "windows", "Check both starts and the default evaluator"),
+                                    (RELEASE, "build", "Smoke-test the UCI protocol")):
+            with self.subTest(step=name):
+                self.assertIn("bash tools/check_uci_jar.sh", step(workflow, job, name)["run"])
+        self.assertIn('for MODULE in "" "--add-modules jdk.incubator.vector"; do', JAR_CHECK.read_text())
 
     def test_embedded_python_and_shell_syntax(self):
         for workflow in (RELEASE, CI):
@@ -153,7 +162,7 @@ class BundleTests(unittest.TestCase):
             "GITHUB_OUTPUT": str(self.output), "ASSET_DIR": str(self.directory),
             "RELEASE_TAG": "v0.6.0", "RELEASE_SHA": "a" * 40,
             "RELEASE_REF_TYPE": "tag", "GITHUB_REPOSITORY": "example/engine",
-            "RELEASE_NAME": "Vex v0.6.0 \u2014 Example Title",
+            "RELEASE_NAME": "Vex v0.6.0 \u2014 Example Title", "NETWORK_SHA256": NETWORK_SHA,
         }
         self.environment = patch.dict(os.environ, self.env)
         self.environment.start()
@@ -260,16 +269,13 @@ class BundleTests(unittest.TestCase):
             os.environ[key.upper()] = value
 
     def test_the_manifest_names_the_bundled_network_and_the_publisher_holds_it(self):
-        self.assertIsNone(self.code["verify_bundle"]()[1]["network_sha256"])  # setUp built a release without one
-        network = hashlib.sha256(b"network fixture").hexdigest()
-        self.prepare(NETWORK_SHA256=network)
-        for publisher, error in ((network, None), ("", "Manifest does not match"),
-                                 ("b" * 64, "Manifest does not match"), ("short", "Invalid network")):
+        self.assertEqual(self.code["verify_bundle"]()[1]["network_sha256"], NETWORK_SHA)
+        for publisher, error in (("b" * 64, "Manifest does not match"), ("", "Invalid network"), ("short", "Invalid network")):
             with self.subTest(publisher=publisher), patch.dict(os.environ, {"NETWORK_SHA256": publisher}):
-                if error is None:
-                    self.assertEqual(self.code["verify_bundle"]()[1]["network_sha256"], network)
-                else:
-                    with self.assertRaisesRegex(RuntimeError, error): self.code["verify_bundle"]()
+                with self.assertRaisesRegex(RuntimeError, error): self.code["verify_bundle"]()
+        with patch.dict(os.environ):
+            del os.environ["NETWORK_SHA256"]
+            with self.assertRaises(KeyError): self.prepare()
 
     def test_wrong_event_tag_or_source_fails(self):
         for key, value in (("RELEASE_REF_TYPE", "branch"), ("RELEASE_TAG", "v0.6.0-rc1"),
@@ -392,25 +398,33 @@ CLASSES = ("coeusyk/game/chess/uci/UciApplication.class", "coeusyk/game/chess/co
 LICENCES = ("META-INF/LICENSE", "META-INF/NOTICE", "META-INF/licenses/SLF4J-MIT.txt",
             "META-INF/licenses/Fathom-MIT.txt")
 BUNDLED = {"nnue/empyrean-1.nnue": NETWORK}  # GPL-3.0 like the jar: META-INF/LICENSE and NOTICE cover it
-# Answers a UCI session the way the engine does. TEST_ENGINE says what an EvalType=NNUE request gets: the bundled
-# network, a silent fall back to Classical, or the fail-closed exit with status 2.
+# Answers a UCI session the way the engine does. TEST_ENGINE names the one thing that is wrong with it.
 FAKE_JAVA = r'''input="$(cat)"
-echo "option name EvalType type combo default ${TEST_DEFAULT:-Classical} var Classical var NNUE"
+default=NNUE; [[ "$TEST_ENGINE" == classical-default ]] && default=Classical
+echo "option name EvalType type combo default $default var Classical var NNUE"
 echo uciok
-if grep -q 'value NNUE' <<< "$input"; then
-  case "$TEST_ENGINE" in
-    bundled) echo "info string NNUE network loaded: vex-own-1"; echo "info string NNUE network sha256 ${TEST_SHA} (bundled)" ;;
-    refuses) echo "info string NNUE network unavailable: EvalType=NNUE was requested"; exit 2 ;;
-  esac
-elif [[ -n "${TEST_DEFAULT_NETWORK:-}" ]]; then
+network() {
   echo "info string NNUE network loaded: vex-own-1"
+  echo "info string NNUE network sha256 ${TEST_SHA} (bundled)"
+  [[ "$*" == *--add-modules* || "$TEST_ENGINE" == silent-without-module ]] || echo "info string NNUE runs without the vector module and is slower"
+}
+if grep -q 'EvalType value Classical' <<< "$input"; then
+  [[ "$TEST_ENGINE" != classical-loads-network ]] || network "$@"
+  [[ "$TEST_ENGINE" != no-classical ]] || exit 2
+else
+  case "$TEST_ENGINE" in
+    no-network) echo "info string NNUE network unavailable: EvalType is NNUE"; exit 2 ;;
+    silent-fallback|classical-default) ;;
+    plain-falls-back) [[ "$*" != *--add-modules* ]] || network "$@" ;;
+    *) network "$@" ;;
+  esac
 fi
 echo readyok
-echo "bestmove e2e4"'''
+[[ "$TEST_ENGINE" == no-move ]] || echo "bestmove e2e4"'''
 
 
 class NetworkReleaseTests(unittest.TestCase):
-    """The opt-in bundled release: network selection, its private source, the build, the jar check and the smoke test."""
+    """The network of a release: its pinned hash, the build, the jar check and the starts of the jar."""
 
     def setUp(self):
         self.temp = Path(tempfile.mkdtemp())
@@ -513,113 +527,105 @@ class NetworkReleaseTests(unittest.TestCase):
         self.assertEqual((root / "org.one/util-1.0-sources.jar").read_text(), "org.one")
         self.assertEqual((root / "org.two/util-1.0-sources.jar").read_text(), "org.two")
 
-    def test_the_default_release_bundles_empyrean_1_and_classical_only_is_explicit(self):
-        # From 0.9.0 the release notes describe the bundled network, so accepting the default must not give a
-        # Classical-only jar whose documented NNUE command exits with status 2.
-        network = RELEASE["on"]["workflow_dispatch"]["inputs"]["network"]
-        self.assertEqual(network["type"], "choice")
-        self.assertEqual(network["options"], ["empyrean-1", "none"])
-        self.assertEqual(network["default"], "empyrean-1")
+    def test_no_release_can_be_built_without_the_default_evaluators_network(self):
+        self.assertEqual(RELEASE["on"]["workflow_dispatch"], "")
+        self.assertNotIn("inputs.", json.dumps(RELEASE))
 
-    def test_the_selection_takes_the_pinned_hash_from_the_build_and_refuses_unknown_names(self):
+    def test_the_pinned_hash_comes_from_the_build_and_has_to_be_one(self):
         self.stub("mvn", 'echo "$TEST_POM_SHA"')
-        result = self.run_step(RELEASE, "build", "Select the network", NETWORK="none", TEST_POM_SHA=NETWORK_SHA)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.output.read_text(), "sha256=\n")
-        result = self.run_step(RELEASE, "build", "Select the network", NETWORK="empyrean-1", TEST_POM_SHA=NETWORK_SHA)
+        read = "Read the pinned hash of the network"
+        result = self.run_step(RELEASE, "build", read, TEST_POM_SHA=NETWORK_SHA)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.output.read_text(), f"sha256={NETWORK_SHA}\n")
-        for network, pom in (("empyrean-1", "null object or invalid expression"), ("empyrean-2", NETWORK_SHA), ("", NETWORK_SHA)):
-            with self.subTest(network=network, pom=pom):
-                result = self.run_step(RELEASE, "build", "Select the network", NETWORK=network, TEST_POM_SHA=pom)
-                self.assertNotEqual(result.returncode, 0)
+        for pom in ("null object or invalid expression", ""):
+            with self.subTest(pom=pom):
+                self.assertNotEqual(self.run_step(RELEASE, "build", read, TEST_POM_SHA=pom).returncode, 0)
 
     def test_the_network_comes_from_the_tagged_source_and_no_secret(self):
         names = [s["name"] for job in RELEASE["jobs"].values() for s in job["steps"]]
         self.assertNotIn("Fetch the Empyrean I network", names)
         self.assertNotIn("secrets.", json.dumps(RELEASE))
 
-    def test_the_selected_hash_reaches_every_step_and_the_publisher(self):
+    def test_the_pinned_hash_reaches_every_step_and_the_publisher(self):
         build = RELEASE["jobs"]["build"]
         selected = "${{ steps.network.outputs.sha256 }}"
         self.assertEqual(build["outputs"]["network_sha256"], selected)
-        for name in ("Build and verify all modules", "Verify the exact UCI executable JAR", "Smoke-test the UCI protocol",
-                     "Prepare versioned JAR, checksum, and source manifest"):
+        for name in ("Verify the exact UCI executable JAR", "Smoke-test the UCI protocol", "Prepare versioned JAR, checksum, and source manifest"):
             with self.subTest(step=name):
                 self.assertEqual(step(RELEASE, "build", name)["env"]["NETWORK_SHA256"], selected)
         publisher = step(RELEASE, "publish", "Verify bundle and create or resume the draft")["env"]
         self.assertEqual(publisher["NETWORK_SHA256"], "${{ needs.build.outputs.network_sha256 }}")
 
-    def test_only_a_selected_network_is_bundled_and_the_build_checks_its_hash(self):
-        self.stub("mvn", 'echo "$@" >> "$RUNNER_TEMP/mvn-args"')
-        build = "Build and verify all modules"
-        self.assertEqual(self.run_step(RELEASE, "build", build, NETWORK_SHA256="").returncode, 0)
-        self.assertEqual((self.temp / "mvn-args").read_text(), "-B clean verify\n")
-        (self.temp / "mvn-args").unlink()
-        self.assertEqual(self.run_step(RELEASE, "build", build, NETWORK_SHA256=NETWORK_SHA).returncode, 0)
-        self.assertEqual((self.temp / "mvn-args").read_text(), f"-B clean verify -Dvex.networkDir={self.temp}/networks/empyrean-1\n")
-        self.assertTrue((self.temp / "build.log").exists())
-
     def test_a_failed_build_fails_the_step_although_its_log_is_kept(self):
-        self.stub("mvn", 'echo "[ERROR] BUILD FAILURE"; exit 1')
-        for sha in ("", NETWORK_SHA):
-            with self.subTest(network=bool(sha)):
-                result = self.run_step(RELEASE, "build", "Build and verify all modules", NETWORK_SHA256=sha)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("BUILD FAILURE", (self.temp / "build.log").read_text())
+        for command, passes in (('echo "$@"', True), ('echo "[ERROR] BUILD FAILURE"; exit 1', False)):
+            with self.subTest(passes=passes):
+                self.stub("mvn", command)
+                result = self.run_step(RELEASE, "build", "Build and verify all modules")
+                self.assertEqual(result.returncode == 0, passes)
+                self.assertIn("-B clean verify" if passes else "BUILD FAILURE", (self.temp / "build.log").read_text())
 
-    def test_the_jar_check_requires_the_licences_and_exactly_the_selected_network(self):
+    def test_the_jar_check_requires_the_licences_and_exactly_the_pinned_network(self):
         check = "Verify the exact UCI executable JAR"
         cases = (
-            ("plain", (*CLASSES, *LICENCES), None, "", True),
-            ("plain without NOTICE", (*CLASSES, *LICENCES[:1], *LICENCES[2:]), None, "", False),
-            ("plain with a network", (*CLASSES, *LICENCES), BUNDLED, "", False),
-            ("bundled", (*CLASSES, *LICENCES), BUNDLED, NETWORK_SHA, True),
-            ("bundled, other bytes", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/empyrean-1.nnue": b"other"}), NETWORK_SHA, False),
-            ("bundled with a leftover MIT licence", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/Empyrean-1-MIT.txt": b"MIT"}), NETWORK_SHA, False),
-            ("bundled with another file", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/other.nnue": b"x"}), NETWORK_SHA, False),
-            ("selected but not bundled", (*CLASSES, *LICENCES), None, NETWORK_SHA, False),
+            ("complete", (*CLASSES, *LICENCES), BUNDLED, True),
+            ("without NOTICE", (*CLASSES, *LICENCES[:1], *LICENCES[2:]), BUNDLED, False),
+            ("without a network", (*CLASSES, *LICENCES), None, False),
+            ("other bytes", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/empyrean-1.nnue": b"other"}), False),
+            ("a leftover MIT licence", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/Empyrean-1-MIT.txt": b"MIT"}), False),
+            ("another file", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/other.nnue": b"x"}), False),
         )
-        for label, names, extra, network, passes in cases:
+        for label, names, extra, passes in cases:
             with self.subTest(case=label):
                 self.jar(*names, extra=extra)
-                result = self.run_step(RELEASE, "build", check, VERSION="0.6.0", NETWORK_SHA256=network)
+                result = self.run_step(RELEASE, "build", check, VERSION="0.6.0", NETWORK_SHA256=NETWORK_SHA)
                 self.assertEqual(result.returncode == 0, passes, result.stderr)
 
-    def test_the_smoke_test_holds_classical_as_default_and_explicit_nnue_to_the_selected_network(self):
+    def start_the_jar(self, engine, sha=NETWORK_SHA):
+        """Runs the real check as the release does, against an engine with the named fault."""
         self.stub("java", FAKE_JAVA)
         self.stub("timeout", 'shift; exec "$@"')
-        smoke = "Smoke-test the UCI protocol"
-        jar = str(self.jar(*CLASSES))
-        cases = (
-            ("plain jar refuses NNUE", dict(TEST_ENGINE="refuses", NETWORK_SHA256=""), True),
-            ("plain jar falls back silently", dict(TEST_ENGINE="fallback", NETWORK_SHA256=""), False),
-            ("bundled jar loads the selected network", dict(TEST_ENGINE="bundled", TEST_SHA=NETWORK_SHA, NETWORK_SHA256=NETWORK_SHA), True),
-            ("bundled jar loads another network", dict(TEST_ENGINE="bundled", TEST_SHA="b" * 64, NETWORK_SHA256=NETWORK_SHA), False),
-            ("bundled jar falls back silently", dict(TEST_ENGINE="fallback", NETWORK_SHA256=NETWORK_SHA), False),
-            ("default is not Classical", dict(TEST_ENGINE="refuses", TEST_DEFAULT="NNUE", NETWORK_SHA256=""), False),
-            ("default loads a network", dict(TEST_ENGINE="refuses", TEST_DEFAULT_NETWORK="1", NETWORK_SHA256=""), False),
-        )
-        for label, env, passes in cases:
+        (self.temp / "tools").mkdir(exist_ok=True)
+        shutil.copy(JAR_CHECK, self.temp / "tools")
+        return self.run_step(RELEASE, "build", "Smoke-test the UCI protocol", JAR=str(self.jar(*CLASSES)),
+                             TEST_ENGINE=engine, TEST_SHA=sha, NETWORK_SHA256=NETWORK_SHA)
+
+    def test_the_jar_has_to_play_the_pinned_network_by_default_in_both_starts_and_classical_on_request(self):
+        result = self.start_the_jar("right")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout.count("ok: java "), 2)
+        for engine in ("classical-default", "no-network", "silent-fallback", "plain-falls-back", "silent-without-module",
+                       "classical-loads-network", "no-classical", "no-move"):
+            with self.subTest(engine=engine):
+                self.assertNotEqual(self.start_the_jar(engine).returncode, 0)
+        self.assertNotEqual(self.start_the_jar("right", sha="b" * 64).returncode, 0)
+
+    def test_ci_checks_the_licences_and_the_network_of_the_jar(self):
+        check = "Check the jar's licence files, its network and both starts"
+        self.stub("mvn", 'echo "$TEST_POM_SHA"')
+        folder = self.temp / "networks/empyrean-1"
+        folder.mkdir(parents=True)
+        (folder / "empyrean-1.nnue").write_bytes(NETWORK)
+        (folder / "SHA256SUMS").write_text(f"{NETWORK_SHA}  empyrean-1.nnue\n")
+        (self.temp / "tools").mkdir()
+        (self.temp / "tools/check_uci_jar.sh").write_text('[[ "$2" == "$TEST_POM_SHA" ]]\n')
+        for label, names, extra, passes in (
+                ("complete", (*CLASSES, *LICENCES), BUNDLED, True),
+                ("a licence is missing", (*CLASSES, *LICENCES[1:]), BUNDLED, False),
+                ("no network", (*CLASSES, *LICENCES), None, False),
+                ("another network", (*CLASSES, *LICENCES), {"nnue/empyrean-1.nnue": b"other"}, False)):
             with self.subTest(case=label):
-                result = self.run_step(RELEASE, "build", smoke, JAR=jar, **env)
+                self.jar(*names, extra=extra)
+                result = self.run_step(CI, "build-and-test", check, TEST_POM_SHA=NETWORK_SHA)
                 self.assertEqual(result.returncode == 0, passes, result.stdout + result.stderr)
 
-    def test_ci_checks_the_licences_and_that_a_bundled_build_refuses_a_missing_or_wrong_network(self):
-        check = "Check the jar's licence files and the bundled-network refusals"
-        self.assertEqual(step(CI, "build-and-test", check)["if"], "steps.scope.outputs.backend == 'true'")
+    def test_ci_checks_that_packaging_refuses_a_missing_or_wrong_network(self):
+        check = "Check that no jar is built without its network"
         self.stub("mvn", 'for a in "$@"; do [[ $a == -Dvex.networkDir=* ]] && dir=${a#*=}; done\n'
                          'if [[ -f $dir/empyrean-1.nnue ]]; then echo "[ERROR] $dir/empyrean-1.nnue is not the network the jar must carry"\n'
                          'else echo "[ERROR] $dir/empyrean-1.nnue does not exist, so the jar would carry no network"; fi\n'
-                         'exit "${TEST_MVN_STATUS:-1}"')
-        for label, names, extra, status, passes in (
-                ("refusals and licences", (*CLASSES, *LICENCES), None, "1", True),
-                ("a licence is missing", (*CLASSES, *LICENCES[1:]), None, "1", False),
-                ("the plain jar carries a network", (*CLASSES, *LICENCES), BUNDLED, "1", False),
-                ("a bundled build accepts the wrong network", (*CLASSES, *LICENCES), None, "0", False)):
-            with self.subTest(case=label):
-                shutil.rmtree(self.temp / "engine-uci", ignore_errors=True)
-                self.jar(*names, extra=extra)
+                         'exit "$TEST_MVN_STATUS"')
+        for status, passes in (("1", True), ("0", False)):
+            with self.subTest(mvn=status):
                 result = self.run_step(CI, "build-and-test", check, TEST_MVN_STATUS=status)
                 self.assertEqual(result.returncode == 0, passes, result.stdout + result.stderr)
 
