@@ -931,12 +931,12 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         return (["-StrictInputs", "-NewOptions", "'EvalType=Classical'", "-OldOptions", "'EvalType=Classical'", *extra],
                 {"extra_env": self.strict_env})
 
-    def ps_manifest(self, ps_extra, manifest_name="ps.json", expected=None, book=True, extra_env=None):
+    def ps_manifest(self, ps_extra, manifest_name="ps.json", expected=None, book=True, extra_env=None, prepare=True):
         ws = self.ws
         manifest = ws.dir / manifest_name
         parts = ["&", ps_quote(self.runner), "-New", ps_quote(ws.new), "-Old", ps_quote(ws.old), "-Tag", "x",
                  "-LogPath", ps_quote(ws.log), "-PgnPath", ps_quote(ws.pgn),
-                 "-PrepareOnly", "-ArgumentManifestPath", ps_quote(manifest)] + ps_extra
+                 *(["-PrepareOnly"] if prepare else []), "-ArgumentManifestPath", ps_quote(manifest)] + ps_extra
         if book:
             parts += ["-OpeningsFile", ps_quote(ws.book)]
         if expected:
@@ -1062,6 +1062,8 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         arguments, env = self.strict()
         env = {"extra_env": {**env["extra_env"], "FAKE_DEFAULT": "NNUE"}}
         done, _ = self.ps_manifest(["-NewOptions", "'EvalType=Classical'"], "one.json", **env)
+        self.assertEqual(done.returncode, 0, "preparing starts no engine: " + done.stderr)
+        done, _ = self.ps_manifest(["-NewOptions", "'EvalType=Classical'"], "one.json", prepare=False, **env)
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("loaded the network", done.stderr + done.stdout)
         done, _ = self.ps_manifest([], "none.json", **env)

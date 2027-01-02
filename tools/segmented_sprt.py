@@ -59,7 +59,7 @@ position_key = rsa.position_key
 SCHEMA = "segmented-sprt/1"
 LEDGER = "ledger.jsonl"
 SALT = b"vex-segmented-sprt-v1\n"
-TOOLS = ("sprt_linux.py", "fixed_count_match.py", "match_validation.py", "spsa_tune.py", "release-sprt-analyze.py",
+TOOLS = ("sprt_linux.py", "fixed_count_match.py", "nnue_preflight.py", "match_validation.py", "spsa_tune.py", "release-sprt-analyze.py",
          "segmented_sprt.py")
 # Fixed at prepare: the manifest keys, which are also the argument names.
 SETTINGS = ("seed", "cap_games", "segment_pairs", "elo0", "elo1", "alpha", "beta", "max_time_losses", "tc", "concurrency",
@@ -173,9 +173,8 @@ def engine_options(hash_mb: int, extra: Sequence[str]) -> List[str]:
 def check_settings(args: argparse.Namespace) -> None:
     if not (args.elo0 < args.elo1 and 0 < args.alpha < 0.5 and 0 < args.beta < 0.5):
         raise ConfigError("elo0 must be below elo1, and alpha and beta between 0 and 0.5")
-    evaluators = [[o.partition("=")[2] for o in options if o.partition("=")[0].strip().casefold() == "evaltype"]
-                  for options in (args.new_option, args.old_option)]
-    if evaluators != [["Classical"], ["Classical"]]:  # every campaign is registered, and a network needs an EvalFile, which is a local file
+    evaluators = [[o for o in options if o.partition("=")[0].strip().casefold() == "evaltype"] for options in (args.new_option, args.old_option)]
+    if evaluators != [["EvalType=Classical"], ["EvalType=Classical"]]:  # every campaign is registered, and a network needs an EvalFile, which is a local file
         raise ConfigError("both sides need the option EvalType=Classical: a campaign names its evaluators, and a segmented run does "
                           "not support a network yet")
     if args.seed < 0 or args.max_time_losses < 0 or args.concurrency < 1 or args.hash < 1 or args.threads < 1 or not args.tc:

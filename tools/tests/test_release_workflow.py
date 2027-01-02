@@ -620,7 +620,10 @@ class NetworkReleaseTests(unittest.TestCase):
 
     def test_ci_checks_that_packaging_refuses_a_missing_or_wrong_network(self):
         check = "Check that no jar is built without its network"
-        self.stub("mvn", 'for a in "$@"; do [[ $a == -Dvex.networkDir=* ]] && dir=${a#*=}; done\n'
+        # The stub packages nothing without the flag that it is asked about, so a step that loses a case fails here.
+        self.stub("mvn", 'for a in "$@"; do [[ $a == -Dvex.networkDir=* ]] && dir=${a#*=}; [[ $a == -Dmaven.resources.skip=true ]] && dir=skipped; done\n'
+                         'echo "${dir##*/}" >> "$RUNNER_TEMP/asked"\n'
+                         'if [[ -z $dir ]]; then echo "the stub was asked for an ordinary build"; exit 1; fi\n'
                          'if [[ -f $dir/empyrean-1.nnue ]]; then echo "[ERROR] $dir/empyrean-1.nnue is not the network the jar must carry"\n'
                          'else echo "[ERROR] $dir/empyrean-1.nnue does not exist, so the jar would carry no network"; fi\n'
                          'exit "$TEST_MVN_STATUS"')
@@ -628,6 +631,9 @@ class NetworkReleaseTests(unittest.TestCase):
             with self.subTest(mvn=status):
                 result = self.run_step(CI, "build-and-test", check, TEST_MVN_STATUS=status)
                 self.assertEqual(result.returncode == 0, passes, result.stdout + result.stderr)
+                if passes:
+                    asked = next(self.temp.rglob("asked")).read_text().split()
+                    self.assertEqual(["no-network", "wrong-network", "skipped"], asked)
 
 
 class FakeGitHub:

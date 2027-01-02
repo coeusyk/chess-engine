@@ -54,7 +54,7 @@ The external campaign also serves #414 under Parallax (#397). It replaces none o
 **Exit.** The phase ends in one of two ways, by a decision of the owner that is recorded here:
 
 1. v0.11.0 is released with the strongest configuration that met its requirements. Since 2027-01-02 a new default alone is not enough for that: the release has to play stronger than v0.10.0 with Empyrean I.
-2. The phase closes without a release, because neither the replacement nor the default is justified. The decision records the reasons and what stays unresolved.
+2. The phase closes without a release, because no configuration is shown to be stronger. The decision records the reasons and what stays unresolved. The default that was adopted on 2027-01-02 stays on `develop` in that case.
 
 ### [2027-01-01] Assessment of a default network: registration prepared, nothing run
 

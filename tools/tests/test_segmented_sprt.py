@@ -1118,7 +1118,8 @@ class ReportTests(SupervisorCase):
         run_dir = ["--run-dir", str(self.bench.run_dir)]
         files = ["--new", str(self.bench.new), "--old", str(self.bench.old), "--openings-file", str(self.bench.book)]
         settings = ["--seed", "11", "--cap-games", "256", "--max-time-losses", "0"]
-        for options in ((), CLASSICAL[:2], CLASSICAL[2:], CLASSICAL[:2] + ("--old-option", "EvalType=NNUE")):
+        for options in ((), CLASSICAL[:2], CLASSICAL[2:], CLASSICAL[:2] + ("--old-option", "EvalType=NNUE"),
+                        CLASSICAL[:2] + ("--old-option", "evaltype=Classical")):
             code, out = main("prepare", *run_dir, *files, *settings, *options)
             self.assertEqual(code, 1)
             self.assertIn("both sides need the option EvalType=Classical", out)

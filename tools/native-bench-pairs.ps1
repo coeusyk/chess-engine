@@ -66,7 +66,8 @@ for ($pair = 1; $pair -le $Pairs; $pair++) {
         $start = (Get-Date).ToUniversalTime().ToString('o')
         # The JVM writes its incubator-module warning to stderr; with 'Stop' that merged stream would abort the run.
         $ErrorActionPreference = 'Continue'
-        $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar --bench $Depth @app 2>&1 | Out-String
+        $module = if ($v.plain) { @() } else { @('--add-modules', 'jdk.incubator.vector') }
+        $out = & java @module @jvm -jar $jar --bench $Depth @app 2>&1 | Out-String
         $ErrorActionPreference = 'Stop'
         $end = (Get-Date).ToUniversalTime().ToString('o')
         Add-Content $raw "`n=== PAIR=$pair VARIANT=$($v.name) START=$start END=$end ==="

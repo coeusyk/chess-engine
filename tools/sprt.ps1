@@ -354,7 +354,8 @@ $verifyEvaluator = ($NewNnueUuid -or $NewNnueSha256 -or $OldNnueUuid -or $OldNnu
 # One side alone naming Classical is checked as well: the other jar may start with NNUE.
 $newNamed = @($NewOptions | Where-Object { $_ -match '^\s*EvalType\s*=' }).Count -gt 0
 $oldNamed = @($OldOptions | Where-Object { $_ -match '^\s*EvalType\s*=' }).Count -gt 0
-if ($StrictInputs -or $newNamed -ne $oldNamed) { $verifyEvaluator = $true }
+# PrepareOnly leaves that to the launch, because release-strength-sprt.ps1 -ValidateOnly prepares with files that are no engines.
+if ($StrictInputs -or ($newNamed -ne $oldNamed -and -not $PrepareOnly)) { $verifyEvaluator = $true }
 if (-not $newNamed -and -not $oldNamed) {
     Write-Warning ('Neither side names EvalType, so each jar plays its own default: NNUE since 2027-01-02, Classical before. ' +
         'A change of Classical is not tested by jars that start with NNUE.')

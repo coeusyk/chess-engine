@@ -106,7 +106,7 @@ All acceptance criteria must be checked and evidenced in the commit body before 
 
 SPRTs run on native Windows by default. When an issue needs one, output the exact `sprt.ps1`
 command and stop. Never simulate or skip it. A registered match names `EvalType` on both sides and uses `-StrictInputs`
-(`--strict-inputs` in the Python launchers), which verifies the evaluators before the first game.
+(`--strict-inputs` in `sprt_linux.py` and `fixed_count_match.py`), which verifies the evaluators before the first game.
 
 Threads=1 SPRTs may instead run on the qualified WSL2 setup through `tools/sprt_linux.py`, under
 the controls recorded in `docs/engineering/investigations/2026-11-24-wsl2-operational-qualification.md`

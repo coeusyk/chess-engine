@@ -267,7 +267,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     if args.prepare_only:
         return 0
 
-    recheck_nnue_sides({side: r for side, r in nnue_records.items() if r.get("nnue_sha256")}, cc_args)
+    recheck_nnue_sides({side: r for side, r in nnue_records.items() if args.strict_inputs or r.get("nnue_sha256")}, cc_args)
     stop: Dict[str, Any] = {}
     exit_code = sprt_linux.stream_cutechess(cutechess, cc_args, log_out, stop)
     record["finished_utc"] = sprt_linux.utc_now()
@@ -277,7 +277,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         # engine's strict mode catches a network that cannot be loaded but not a different valid one, so the
         # file is checked again once the run is over, and the result is part of the evidence.
         try:
-            recheck_nnue_sides({side: r for side, r in nnue_records.items() if r.get("nnue_sha256")}, cc_args)
+            recheck_nnue_sides({side: r for side, r in nnue_records.items() if args.strict_inputs or r.get("nnue_sha256")}, cc_args)
             record["nnue_network_unchanged_after_run"] = True
         except LauncherError:
             record["nnue_network_unchanged_after_run"] = False
