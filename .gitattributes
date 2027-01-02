@@ -4,3 +4,5 @@ tools/results/phase21-stage6/** -text
 *.nnue binary
 *.rtbw binary
 *.rtbz binary
+# Run by the Windows job of ci.yml, whose checkout would turn it to CRLF.
+tools/check_uci_jar.sh text eol=lf

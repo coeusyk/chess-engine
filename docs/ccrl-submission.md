@@ -9,7 +9,7 @@
 | Repository     | Public, https://github.com/coeusyk/chess-engine (GPL-3.0)          |
 | Language       | Java 21+                                                           |
 | Architecture   | Bitboard, Negamax + Alpha-Beta, PVS, aspiration windows, Lazy SMP |
-| Evaluation     | Hand-crafted (HCE) by default, tapered mid/endgame, Texel-tuned parameters. Optional neural network Empyrean I, inside the release JAR |
+| Evaluation     | From v0.11.0 on the neural network Empyrean I, inside the release JAR. Up to v0.10.0 hand-crafted (HCE), tapered mid/endgame, Texel-tuned parameters. Both versions offer the other evaluator through `EvalType` |
 | Tablebases     | Local Syzygy files at the root only, off by default. No probing inside the search. Optional online probe at the root, off by default |
 
 ---
@@ -68,7 +68,7 @@ setoption name Hash value 128
 setoption name Threads value 1
 ```
 
-These settings use the Classical evaluator, which is the default, and no tablebases. To give the engine local Syzygy files, set `SyzygyPath`. A tablebase setting in the GUI alone only affects the adjudication by the GUI.
+These settings use the evaluator that the jar starts with, and no tablebases. Up to v0.10.0 that is Classical. From v0.11.0 on it is the neural network Empyrean I, which runs about twice as fast when Java is started with `--add-modules jdk.incubator.vector`. `EvalType` selects one explicitly. To give the engine local Syzygy files, set `SyzygyPath`. A tablebase setting in the GUI alone only affects the adjudication by the GUI.
 
 ---
 

@@ -142,6 +142,7 @@ def main(argv) -> int:
     wait_for("uciok", 20)
     send("setoption name Hash value 16")
     send("setoption name Threads value 1")
+    send("setoption name EvalType value Classical")  # as in the recorded results, which used the default of their time
     send("isready")
     wait_for("readyok", 20)
 

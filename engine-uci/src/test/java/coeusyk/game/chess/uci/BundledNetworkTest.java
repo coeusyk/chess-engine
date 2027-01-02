@@ -21,7 +21,7 @@ class BundledNetworkTest {
 
     @Test
     void theBuildChecksTheSameNetworkTheEngineChecks() throws Exception {
-        // The bundled-network profile refuses any other file at build time with vex.networkSha256.
+        // engine-uci/pom.xml refuses to package any other file with vex.networkSha256.
         String pom = Files.readString(Path.of("pom.xml"));
         java.util.regex.Matcher m = java.util.regex.Pattern
                 .compile("<vex.networkSha256>([0-9a-f]{64})</vex.networkSha256>").matcher(pom);

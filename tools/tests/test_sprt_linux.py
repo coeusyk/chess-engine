@@ -463,6 +463,38 @@ class LauncherBehaviour(unittest.TestCase):
             ws.prepare("--new-option", "EvalType=NNUE")
         self.assertFalse((ws.dir / "prepared.json").exists())
 
+    def test_one_side_naming_classical_is_refused_when_the_other_jar_starts_with_nnue(self):
+        ws = Workspace(self)
+        _, _, env = ws.nnue_fixture()
+        ws.env.update(env)
+        for default, side in (("NNUE", "old"), ("NNUE", "new"), ("Classical", "old")):
+            other = "new" if side == "old" else "old"
+            with self.subTest(default=default, unnamed=side), mock.patch.dict(os.environ, {**env, "FAKE_DEFAULT": default}):
+                if default == "Classical":
+                    ws.prepare(f"--{other}-option", "EvalType=Classical")
+                else:
+                    with self.assertRaisesRegex(sprt_linux.LauncherError, f"{side} engine.*loaded the network"):
+                        ws.prepare(f"--{other}-option", "EvalType=Classical")
+
+    def test_strict_inputs_need_both_evaluators_and_always_start_the_engines(self):
+        both = ("--new-option", "EvalType=Classical", "--old-option", "EvalType=Classical")
+        for options in ((), both[:2], both[2:]):
+            with self.subTest(options=options), self.assertRaisesRegex(sprt_linux.LauncherError, "side names no evaluator"):
+                Workspace(self).prepare("--strict-inputs", *options)
+        ws = Workspace(self)
+        env = ws.nnue_fixture()[2]
+        ws.env.update(env)
+        with mock.patch.dict(os.environ, env):
+            ws.prepare("--strict-inputs", *both)
+            record = json.loads(Path(str(ws.log) + ".provenance.json").read_text())["nnue_preflight"]
+            self.assertEqual([None, None], [record[side]["uuid_reported"] for side in ("new", "old")])
+
+    def test_a_match_without_a_named_evaluator_says_so(self):
+        for options, warned in (((), True), (("--new-option", "EvalType=Classical", "--old-option", "EvalType=Classical"), False)):
+            with self.subTest(options=options), contextlib.redirect_stderr(io.StringIO()) as err:
+                Workspace(self).prepare(*options)
+                self.assertEqual(warned, "neither side names EvalType" in err.getvalue())
+
     def test_old_nnue_prepares_with_the_effective_options_and_pin(self):
         ws = Workspace(self)
         net, sha, env = ws.nnue_fixture()
@@ -676,10 +708,11 @@ class Provenance(unittest.TestCase):
         ws = Workspace(self)
         record, path = self.run_with_provenance(ws, [
             "--new-option", "BookFile=/home/someone/books/book.bin", "--new-option", "EvalType=Classical",
-            "--old-option", "BookFile=C:\\Users\\someone\\book.bin", "--old-option", "SyzygyPath="])
+            "--old-option", "BookFile=C:\\Users\\someone\\book.bin", "--old-option", "SyzygyPath=",
+            "--old-option", "EvalType=Classical"])
         self.assertEqual(record["parameters"]["new_options"],
                          ["BookFile=<path omitted: book.bin>", "EvalType=Classical"])
-        self.assertEqual(record["parameters"]["old_options"], ["BookFile=<path omitted: book.bin>", "SyzygyPath="])
+        self.assertEqual(record["parameters"]["old_options"], ["BookFile=<path omitted: book.bin>", "SyzygyPath=", "EvalType=Classical"])
         self.assertNotIn("someone", path.read_text())
         # the argument manifest, like sprt.ps1's, still carries the real values
         manifest = json.loads((ws.dir / "m.json").read_text())
@@ -888,12 +921,22 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         self.runner = self.ws.dir / PS1.name
         shutil.copyfile(PS1, self.runner)
 
-    def ps_manifest(self, ps_extra, manifest_name="ps.json", expected=None, book=True, extra_env=None):
+    def strict(self, *extra):
+        """The arguments and the environment of a strict run: named evaluators and engines that answer the preflight."""
+        if not hasattr(self, "strict_env"):
+            self.strict_env = self.ws.nnue_fixture()[2]
+        for folder in {self.ws.dir, self.runner.parent}:
+            for script in ("nnue_preflight.py", "match_validation.py"):
+                shutil.copyfile(ROOT / "tools" / script, folder / script)
+        return (["-StrictInputs", "-NewOptions", "'EvalType=Classical'", "-OldOptions", "'EvalType=Classical'", *extra],
+                {"extra_env": self.strict_env})
+
+    def ps_manifest(self, ps_extra, manifest_name="ps.json", expected=None, book=True, extra_env=None, prepare=True):
         ws = self.ws
         manifest = ws.dir / manifest_name
         parts = ["&", ps_quote(self.runner), "-New", ps_quote(ws.new), "-Old", ps_quote(ws.old), "-Tag", "x",
                  "-LogPath", ps_quote(ws.log), "-PgnPath", ps_quote(ws.pgn),
-                 "-PrepareOnly", "-ArgumentManifestPath", ps_quote(manifest)] + ps_extra
+                 *(["-PrepareOnly"] if prepare else []), "-ArgumentManifestPath", ps_quote(manifest)] + ps_extra
         if book:
             parts += ["-OpeningsFile", ps_quote(ws.book)]
         if expected:
@@ -985,25 +1028,51 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         legacy, legacy_path = self.ps_manifest([], "legacy.json", book=False)
         self.assertEqual(legacy.returncode, 0, legacy.stderr)
         self.assertNotIn("-openings", self.load(legacy_path)["Arguments"])
-        missing, rejected_path = self.ps_manifest(["-StrictInputs"], "missing.json", book=False)
+        arguments, env = self.strict()
+        missing, rejected_path = self.ps_manifest(arguments, "missing.json", book=False, **env)
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn("No opening book", missing.stderr)
         self.assertFalse(rejected_path.exists())
         shutil.copyfile(self.ws.book, self.ws.dir / "noob_3moves.epd")
-        allowed, allowed_path = self.ps_manifest(["-StrictInputs", "-AllowStartpos"], "allowed.json", book=False)
+        allowed, allowed_path = self.ps_manifest(arguments + ["-AllowStartpos"], "allowed.json", book=False, **env)
         self.assertEqual(allowed.returncode, 0, allowed.stderr)
-        self.assertEqual(self.load(allowed_path), self.load(legacy_path))
-        conflict, _ = self.ps_manifest(["-StrictInputs", "-AllowStartpos"], "conflict.json")
+        self.assertNotIn("-openings", self.load(allowed_path)["Arguments"])
+        conflict, _ = self.ps_manifest(arguments + ["-AllowStartpos"], "conflict.json", **env)
         self.assertNotEqual(conflict.returncode, 0)
         self.assertIn("cannot be combined", conflict.stderr)
-        strict, strict_path = self.ps_manifest(["-StrictInputs"], "strict.json")
-        ordinary, ordinary_path = self.ps_manifest([], "ordinary.json")
+        strict, strict_path = self.ps_manifest(arguments, "strict.json", **env)
+        ordinary, ordinary_path = self.ps_manifest(arguments[1:], "ordinary.json", **env)
         self.assertEqual(strict.returncode, 0, strict.stderr)
         self.assertEqual(ordinary.returncode, 0, ordinary.stderr)
         self.assertEqual(self.load(strict_path), self.load(ordinary_path))
 
+    def test_native_strict_inputs_need_both_evaluators_and_check_them(self):
+        arguments, env = self.strict()
+        for label, given in (("New", ["-StrictInputs", "-OldOptions", "'EvalType=Classical'"]),
+                             ("Old", ["-StrictInputs", "-NewOptions", "'EvalType=Classical'"])):
+            done, path = self.ps_manifest(given, f"{label}.json", **env)
+            self.assertNotEqual(done.returncode, 0)
+            self.assertIn(f"The {label} side names no evaluator", done.stderr)
+            self.assertFalse(path.exists())
+        done, _ = self.ps_manifest(arguments, "both.json", **env)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual({"new", "old"}, set(self.load(str(self.ws.log) + ".provenance.json")["nnue_preflight"]))
+
+    def test_native_one_named_side_is_checked_and_no_named_side_warns(self):
+        arguments, env = self.strict()
+        env = {"extra_env": {**env["extra_env"], "FAKE_DEFAULT": "NNUE"}}
+        done, _ = self.ps_manifest(["-NewOptions", "'EvalType=Classical'"], "one.json", **env)
+        self.assertEqual(done.returncode, 0, "preparing starts no engine: " + done.stderr)
+        done, _ = self.ps_manifest(["-NewOptions", "'EvalType=Classical'"], "one.json", prepare=False, **env)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("loaded the network", done.stderr + done.stdout)
+        done, _ = self.ps_manifest([], "none.json", **env)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Neither side names EvalType", done.stderr + done.stdout)
+
     def test_native_strict_inputs_reject_a_misleading_minimum(self):
-        done, path = self.ps_manifest(["-StrictInputs", "-MinGames", "100"], "minimum.json")
+        arguments, env = self.strict("-MinGames", "100")
+        done, path = self.ps_manifest(arguments, "minimum.json", **env)
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("-MaxGames", done.stderr)
         self.assertFalse(path.exists())
@@ -1012,7 +1081,8 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         literal_book = self.ws.dir / "openings [stage].epd"
         self.ws.book.rename(literal_book)
         self.ws.book = literal_book
-        done, path = self.ps_manifest(["-StrictInputs"], "literal-book.json")
+        arguments, env = self.strict()
+        done, path = self.ps_manifest(arguments, "literal-book.json", **env)
         self.assertEqual(done.returncode, 0, done.stderr)
         args = self.load(path)["Arguments"]
         self.assertEqual(args[args.index("-openings") + 1], f"file={literal_book}")
@@ -1023,7 +1093,8 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         shutil.copyfile(PS1, self.runner)
         default_book = bracketed_dir / "noob_3moves.epd"
         shutil.copyfile(literal_book, default_book)
-        done, path = self.ps_manifest(["-StrictInputs"], "default-book.json", book=False)
+        arguments, env = self.strict()
+        done, path = self.ps_manifest(arguments, "default-book.json", book=False, **env)
         self.assertEqual(done.returncode, 0, done.stderr)
         args = self.load(path)["Arguments"]
         self.assertEqual(args[args.index("-openings") + 1], f"file={default_book}")

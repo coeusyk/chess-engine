@@ -140,7 +140,7 @@ proof. Its controls are `tools/tests/test_mate_moves.py`; the ones that run the 
 
 **Usage (PowerShell):**
 ```powershell
-.\tools\sprt.ps1 -New engine-uci\target\engine-uci-<version>.jar -Old path\to\baseline.jar
+.\tools\sprt.ps1 -New engine-uci\target\engine-uci-<version>.jar -Old path\to\baseline.jar -NewOptions 'EvalType=Classical' -OldOptions 'EvalType=Classical'
 ```
 
 The bounds that fit a change are in [strength-testing-policy.md](../docs/engineering/strength-testing-policy.md), and [search-development.md](../docs/engineering/search-development.md) has the match conditions for search changes. A qualified run on WSL2 uses `tools/sprt_linux.py`.
@@ -178,7 +178,11 @@ in PowerShell, or repeated `--new-option` or `--old-option` in Python. On each N
 `EvalType=NNUE`, `EvalFile=<absolute path>` and `StrictNnue=true`. Supply that side's exported UUID
 and SHA-256 with `-NewNnueUuid` and `-NewNnueSha256` (or their `Old` equivalents), or
 `--new-nnue-uuid` and `--new-nnue-sha256` (or their `--old-` equivalents).
-An omitted evaluator keeps the engine's Classical default.
+An omitted evaluator leaves each jar to its own default: NNUE with the bundled network since 2027-01-02, Classical up to
+v0.10.0. Registered matches use `-StrictInputs` or `--strict-inputs`, which needs `EvalType` on both sides and always starts both
+engines in the preflight. Other runs stay as they were: when only one side names it, the preflight refuses the other side if it loads a
+network, and when neither does, the launchers print a warning. A test of a Classical change would then play two engines that never run it.
+Evaluation parameters (`--new-param-overrides`) are refused for a side without `EvalType=Classical`, because no other evaluator reads them.
 
 Use `-PrepareOnly -ArgumentManifestPath <path>` or `--prepare-only --argument-manifest-path <path>`
 to verify the two exact engine configurations without starting a match. The preflight checks the engine's
@@ -297,8 +301,11 @@ still uses its original benchmark protocol.
 
 After every significant performance change, run:
 ```bash
-echo "bench 13" | java -jar engine-uci/target/engine-uci-0.2.0-SNAPSHOT.jar 2>&1
+java --add-modules jdk.incubator.vector -jar engine-uci/target/engine-uci-<version>.jar --bench 13 --eval-type Classical
 ```
+The recorded series is Classical's. `--bench` measures it without `--eval-type` too, whatever a session of the jar starts
+with. `--eval-type NNUE` measures the default evaluator, and its node counts are a series of their own. `bench 13` typed
+into a session measures the evaluator of that session, which was Classical up to v0.10.0 and is NNUE since. The first line of the output always names the evaluator.
 and record the output in the log file that the logging rule in [`dev-entries/README.md`](../dev-entries/README.md) names, with the format:
 
 ```

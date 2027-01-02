@@ -149,7 +149,7 @@ def verify_param_overrides(cc_args: Sequence[str], files: Mapping[int, str], tim
     """Starts each side's engine command exactly as Cute Chess will (taken from `cc_args`), lets it read its override
     file, and refuses unless the engine echoed exactly the parameters of the file. An engine that rejects a key exits
     non-zero, an engine without the option prints no echo, and a parameter the engine accepts but ignores (the engine
-    says so in a WARNING line) is refused as well. Searches nothing: the engine gets `uci` and `quit` only."""
+    says so in a WARNING line) is refused as well, like an evaluation parameter for a side that does not play Classical. Searches nothing: the engine gets `uci` and `quit` only."""
     segments = engine_segments(cc_args)
     records: Dict[str, Any] = {}
     for side, path in files.items():
@@ -167,6 +167,9 @@ def verify_param_overrides(cc_args: Sequence[str], files: Mapping[int, str], tim
         ignored = [line for line in stderr if "WARNING" in line and "has no effect" in line]
         if ignored:
             raise LauncherError(f"The engine of side {side} accepted but ignores a parameter: {ignored[0][:200]}")
+        if (any("evaluation parameters belong to Classical" in line for line in stderr)
+                and "option.evaltype=classical" not in [t.casefold() for t in tokens]):
+            raise LauncherError(f"The engine of side {side} gets evaluation parameters, which only Classical reads: give it EvalType=Classical.")
         echo = next((m for m in map(PARAM_ECHO.match, (l.strip() for l in stderr)) if m), None)
         if echo is None:
             raise LauncherError(f"The engine of side {side} did not echo its parameters: this jar does not apply --param-overrides.")
@@ -434,6 +437,8 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     p.add_argument("--engine-threads", type=int, default=1)
     p.add_argument("--min-games", type=int, default=0, help="Legacy default-cap hint. It never delays an SPRT stop.")
     p.add_argument("--max-games", type=int, default=0)
+    p.add_argument("--strict-inputs", action="store_true",
+                   help="For registered matches: both sides have to name EvalType, and the preflight always starts both engines.")
     p.add_argument("--openings-file", default=None)
     p.add_argument("--allow-startpos", action="store_true")
     p.add_argument("--opening-order", choices=("random", "sequential"), default="random")
@@ -549,6 +554,13 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         verify_evaluator = (any(uuid or sha for uuid, sha in pins.values())
                             or any(option.partition("=")[0].strip() in {"evaltype", "evalfile", "strictnnue"}
                                    and option != "evaltype=classical" for option in evaluator_options))
+        if args.strict_inputs:
+            preflight.require_named(args.new_option, args.old_option)
+        # One side alone naming Classical is checked as well: the other jar may start with NNUE.
+        named = [preflight.names_evaluator(options) for options in (args.new_option, args.old_option)]
+        verify_evaluator = verify_evaluator or args.strict_inputs or named[0] != named[1]
+        if not any(named):
+            print(preflight.UNNAMED_EVALUATOR, file=sys.stderr)
         nnue_records = preflight.verify_match(cc_args, pins) if verify_evaluator else {}
         if nnue_records:
             args.provenance_path = args.provenance_path or log_out + ".provenance.json"

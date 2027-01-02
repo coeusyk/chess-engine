@@ -42,7 +42,8 @@
     Legacy cap hint. With MaxGames omitted, can raise its default of 20,000. It never delays an SPRT stop.
 
 .PARAMETER StrictInputs
-    Require a usable opening book or explicit AllowStartpos, and use MaxGames for the game cap.
+    For registered matches. Require a usable opening book or explicit AllowStartpos, use MaxGames for the game cap, and
+    require EvalType on both sides. The preflight then starts both engines and checks the evaluator that they use.
 
 .PARAMETER AllowStartpos
     Deliberately start every game from the initial position. Cannot be combined with OpeningsFile.
@@ -189,6 +190,11 @@ $alpha = $Alpha / $BonferroniM
 $beta  = $Beta  / $BonferroniM
 
 # ─── Opening book ────────────────────────────────────────────────────────────
+foreach ($side in @(@('New', $NewOptions), @('Old', $OldOptions))) {
+    if ($StrictInputs -and -not (@($side[1]) -match '^\s*EvalType\s*=')) {
+        throw "The $($side[0]) side names no evaluator. StrictInputs needs EvalType=Classical or EvalType=NNUE on both sides."
+    }
+}
 if ($StrictInputs -and $MinGames -ne 0) {
     throw 'MinGames does not impose a stop barrier. Use -MaxGames to set the cap.'
 }
@@ -345,6 +351,15 @@ $verifyEvaluator = ($NewNnueUuid -or $NewNnueSha256 -or $OldNnueUuid -or $OldNnu
     (($NewOptions + $OldOptions) | Where-Object {
         $_ -match '^\s*(EvalType|EvalFile|StrictNnue)\s*(=|$)' -and $_ -ine 'EvalType=Classical'
     }))
+# One side alone naming Classical is checked as well: the other jar may start with NNUE.
+$newNamed = @($NewOptions | Where-Object { $_ -match '^\s*EvalType\s*=' }).Count -gt 0
+$oldNamed = @($OldOptions | Where-Object { $_ -match '^\s*EvalType\s*=' }).Count -gt 0
+# PrepareOnly leaves that to the launch, because release-strength-sprt.ps1 -ValidateOnly prepares with files that are no engines.
+if ($StrictInputs -or ($newNamed -ne $oldNamed -and -not $PrepareOnly)) { $verifyEvaluator = $true }
+if (-not $newNamed -and -not $oldNamed) {
+    Write-Warning ('Neither side names EvalType, so each jar plays its own default: NNUE since 2027-01-02, Classical before. ' +
+        'A change of Classical is not tested by jars that start with NNUE.')
+}
 if ($verifyEvaluator) {
     $python = Get-Command python -ErrorAction SilentlyContinue
     if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }

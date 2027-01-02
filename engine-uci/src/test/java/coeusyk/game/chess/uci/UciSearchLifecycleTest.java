@@ -144,6 +144,7 @@ class UciSearchLifecycleTest {
     @Test
     void theWarmUpAtTheFirstIsreadyChangesNothingAboutTheNextSearch() throws Exception {
         harness = UciHarness.start();
+        harness.send("setoption name EvalType value Classical"); // the network prints its identity at the first isready
         harness.send("isready");
         assertNotNull(harness.awaitLine("readyok", LONG));
         harness.send("isready");

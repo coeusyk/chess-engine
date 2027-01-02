@@ -19,6 +19,8 @@
 3. **Strength gate:** NNUE build passes SPRT vs. the classical build with H0 = 0 Elo, H1 = +10 Elo, α = β = 0.05, at the project's established SPRT time control (per `docs/engineering/search-development.md`), same binary, only `EvalType` flipped.
 4. **Reproducibility:** A documented, scripted path from raw data to a loadable `.nnue` file that a second person could run end-to-end.
 
+Amended 2027-01-02: Empyrean I is the default evaluator since this date, on the rules of `docs/superpowers/plans/2027-01-01-strength-cycle-after-v0100.md` that the owner approved before the results. Two figures of the performance gate were replaced there. Speed became a diagnostic (0.41 of Classical's moves per second in a plain start, 0.96 with the vector module). The 32 MB became a ceiling for the whole process with a separate acceptance, and the owner accepted up to 72.9 MiB more than Classical. The strength gate passed in both starts. The decision is in `dev-entries/phase-26.md`.
+
 ### Strength Measurement Policy (applies to every claim in this document and the project)
 
 The engine has no formally established rating: it has not undergone a CCRL-style rating process, and informal play against Chess.com bots is neither reproducible nor calibrated. Accordingly:
@@ -47,7 +49,7 @@ The engine has no formally established rating: it has not undergone a CCRL-style
 
 **US-2.** As the maintainer, I want a pure-NNUE evaluator selectable at runtime so that A/B comparisons are attributable to exactly one system.
 
-- UCI options: `EvalType` (`Classical` | `NNUE`, default `Classical` until the strength gate passes) and `EvalFile` (path to network).
+- UCI options: `EvalType` (`Classical` | `NNUE`, default `Classical` until the strength gate passes, `NNUE` since 2027-01-02) and `EvalFile` (path to network).
 - NNUE mode performs no blending with classical terms.
 - Invalid/missing/corrupt network file → engine reports the error via UCI `info string` and falls back to Classical rather than crashing.
   - Amended 2026-12-19: for an explicit NNUE request (`EvalType=NNUE` with a named `EvalFile` or `--eval-file`, or the bundled network) the fallback above no longer applies. The engine prints the reason and exits with status 2 before any search, whatever `StrictNnue` says.

@@ -5,6 +5,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **Empyrean I is the default evaluator,** in a plain `java -jar` and with the vector module. `EvalType` is `NNUE` unless it is set, and Classical is one option away. The search and both evaluators are those of v0.10.0, and at depth 13 both visit the same nodes as there. The evidence is in `docs/engineering/investigations/2027-01-01-empyrean-default-matches-results/README.md`.
+- **Every `engine-uci` jar contains Empyrean I.** Packaging fails when the network is missing or is another file. `-Dvex.networkDir` is no longer needed, and the release workflow has no choice of a network any more.
+- An engine whose network is missing or changed ends with status 2, as before, and now says how to go on. It never plays Classical in its place.
+- `--bench` measures Classical unless `--eval-type` names NNUE, so older figures stay comparable. `bench` inside a session measures the evaluator of the session, which is now NNUE.
+
+### Updating
+
+- Some GUIs save all options of an engine and keep sending `EvalType` = `Classical`. Set it to `NNUE`, or add the engine again.
+- `EvalFile` is read without `EvalType` now. A path that was left there is used, and the engine ends with a message when it does not exist. Clear the option to use the network in the jar.
+- Peak memory against Classical at one thread is 9 MiB higher in a plain start and 73 MiB higher with the vector module, measured on v0.10.0.
+- Evaluation parameters in a `--param-overrides` file belong to Classical. The engine warns about them, and the match launchers ask for `EvalType=Classical`.
+
+---
+
 ## [0.10.0] - 2027-01-01
 
 Search is the subject of this release: quiet moves are ordered with the moves before them and skipped when they promise nothing, and several wrong answers are corrected. Classical stays the default and Empyrean I the optional network, with unchanged weights. The figures below come from different kinds of evidence, kept apart: three fixed-count matches of the release candidate against the published v0.9.0, tests and screens of single changes on the way, and timings. All matches are internal self-play between versions of Vex, on one thread and one host. Their figures are not externally calibrated Elo ratings. All three matches of the candidate passed.

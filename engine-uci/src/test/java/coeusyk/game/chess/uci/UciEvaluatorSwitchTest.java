@@ -83,6 +83,7 @@ class UciEvaluatorSwitchTest {
         }
 
         harness = UciHarness.start();
+        harness.send("setoption name EvalType value Classical");
         String classical = searchToDepth(harness, 5);
         harness.send("setoption name EvalType value NNUE");
         harness.send("setoption name EvalFile value " + fixture());
@@ -132,7 +133,7 @@ class UciEvaluatorSwitchTest {
 
         assertTrue(!narrow.equals(coldBorrowed), "the two networks must disagree for this test to mean anything");
         assertEquals(coldBorrowed, afterSwitch, "a different network with the same embedded UUID reused the first one's entries");
-        assertEquals(2, cleared(harness), "Classical to the first network, then a different file with the same UUID");
+        assertEquals(1, cleared(harness), "the first search changes nothing, a different file with the same UUID does");
     }
 
     @Test
@@ -140,6 +141,7 @@ class UciEvaluatorSwitchTest {
         Assumptions.assumeTrue(Runtime.getRuntime().availableProcessors() >= 2);
         harness = UciHarness.startWithDiagnostics();
         harness.send("setoption name Threads value 2");
+        harness.send("setoption name EvalType value Classical");
         harness.send("position startpos");
         harness.send("go infinite");
         assertNotNull(harness.awaitLine(l -> l.startsWith("info depth 4 "), LONG));
@@ -161,6 +163,7 @@ class UciEvaluatorSwitchTest {
     @Test
     void theTableIsClearedOnlyWhenTheEffectiveEvaluatorChanges() throws Exception {
         harness = UciHarness.start();
+        harness.send("setoption name EvalType value Classical");
         searchToDepth(harness, 3);
         searchToDepth(harness, 3);
         assertEquals(0, cleared(harness), "same evaluator, nothing to clear");
@@ -190,6 +193,7 @@ class UciEvaluatorSwitchTest {
         String before = "position fen 3k4/8/8/8/8/R2K4/1PB5/1r6 b - - 0 1";
         String inside = before + " moves b1b2 a3a8";
         harness = UciHarness.start();
+        harness.send("setoption name EvalType value Classical");
         for (String position : new String[] {before, inside, before}) {
             searchToDepth(harness, position, 3);
         }
@@ -235,8 +239,9 @@ class UciEvaluatorSwitchTest {
         harness.send("setoption name Threads value 2");
         String nnue = fixture();
         for (int round = 0; round < 6; round++) {
-            harness.send("setoption name EvalType value " + (round % 2 == 0 ? "NNUE" : "Classical"));
-            if (round % 2 == 0) harness.send("setoption name EvalFile value " + nnue);
+            // Round 0 is the first search of the process and no change, so it starts with Classical.
+            harness.send("setoption name EvalType value " + (round % 2 == 1 ? "NNUE" : "Classical"));
+            if (round % 2 == 1) harness.send("setoption name EvalFile value " + nnue);
             harness.send("position startpos");
             harness.send("go depth 4");
             assertNotNull(harness.awaitLine(l -> l.startsWith("bestmove "), LONG), "round " + round);
@@ -245,7 +250,7 @@ class UciEvaluatorSwitchTest {
         harness.barrier();
 
         assertEquals(6, harness.bestmoveCount());
-        assertEquals(6, cleared(harness), "every one of the six rounds switched evaluator");
+        assertEquals(5, cleared(harness), "every round after the first switched evaluator");
         assertNotNull(harness.awaitDiagnostic(
                 l -> harness.diagnosticLines().stream().filter(x -> x.contains("event=drained")).count() >= 6, LONG),
                 "not every search drained");

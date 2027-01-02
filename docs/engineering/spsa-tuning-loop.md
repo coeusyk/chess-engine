@@ -123,5 +123,5 @@ What it does not show:
 
 - Recovery of a small effect. The defect was about 127 Elo. The loop's ability to find a parameter worth a few Elo, the case of real tuning, is not measured, and 64 games per iteration have a standard error of about 36 Elo per measurement.
 - Many parameters at once. Two parameters were tuned. The 12 to 13 parameter groups planned in Horizon and Equilibrium need their own budget, and the budget of the group runs is still to be sized (#410 withdrew the earlier 24,000 game commitment).
-- Other time controls, more threads, another opening book, native Windows for the loop (`msvcrt` lock untested) and NNUE evaluation.
+- Other time controls, more threads, another opening book, native Windows for the loop (`msvcrt` lock untested) and NNUE evaluation. Since 2027-01-02, when NNUE became the engine's default, the loop names `EvalType=Classical` for both sides.
 - That the end vector is better than production. Stage 4 bounds it within about 28 Elo of equal or better and shows the defect gone. The values 176 and 86 are qualification outputs and are not promoted into production.

@@ -20,7 +20,7 @@ nodes were skipped.
 
 Exit status: 0 pass or warn, 1 fail, 2 the run is not valid evidence (too few rounds, a variant whose node count
 changes between rounds, a missing variant, a duplicate (variant, pair) record, a non-positive or non-finite time,
-node count or NPS, or the same name for reference and candidate).
+node count or NPS, two different evaluators, or the same name for reference and candidate).
 """
 
 from __future__ import annotations
@@ -72,6 +72,9 @@ def check(records: Sequence[Dict[str, Any]], reference: str, candidate: str) -> 
             reasons.append(f"{name} visited different node counts in different rounds: {sorted(counts)}")
         else:
             nodes[name] = next(iter(counts))
+    evaluators = sorted({str(r.get("evaluator")) for name in (reference, candidate) for r in runs[name].values()})
+    if len(evaluators) != 1:  # records from before 2027-01-02 name none
+        reasons.append(f"different evaluators were measured: {', '.join(evaluators)}")
     common = sorted(set(runs[reference]) & set(runs[candidate]))
     if len(common) < MIN_ROUNDS:
         reasons.append(f"{len(common)} rounds with both builds, at least {MIN_ROUNDS} are needed")

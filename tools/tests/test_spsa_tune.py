@@ -151,6 +151,7 @@ class ConfigTests(unittest.TestCase):
             command = spsa.match_command(cfg, "vex.jar", "book.epd", 2, 1, Path("out"), Path("a.txt"), Path("b.txt"), False)
             for flag in ("--new-option", "--old-option"):
                 self.assertEqual(f"Hash={expected}", command[command.index(flag) + 1], flag)
+                self.assertIn((flag, "EvalType=Classical"), list(zip(command, command[1:])))
         for bad in (0, -16, True, 2.5, "16"):
             with self.assertRaises(spsa.ConfigError, msg=repr(bad)):
                 spsa.load_config(config(hash_mb=bad))
@@ -470,11 +471,11 @@ class LauncherParameterFiles(unittest.TestCase):
         self.assertIn("arg=" + os.path.abspath("run/plus.txt"), args)
         self.assertNotIn("arg=run/plus.txt", args)
 
-    def check(self, mode, overrides):
+    def check(self, mode, overrides, options=()):
         bench = Bench(self, engine_mode=mode)
         f = bench.dir / "o.txt"
         f.write_text(overrides, encoding="utf-8")
-        args = fcm.build_arguments(str(bench.dir / "jdk" / "bin" / "java"), str(bench.jar), str(bench.jar), "5+0.05", 4, 1, 1, [], [],
+        args = fcm.build_arguments(str(bench.dir / "jdk" / "bin" / "java"), str(bench.jar), str(bench.jar), "5+0.05", 4, 1, 1, options, [],
                                    "m.pgn", None, "random", 1, str(f), None)
         with mock.patch.dict(os.environ, bench.env):
             return fcm.verify_param_overrides(args, {0: str(f)})
@@ -495,6 +496,12 @@ class LauncherParameterFiles(unittest.TestCase):
         with self.assertRaisesRegex(fcm.LauncherError, "ignores a parameter"):
             self.check("warn", "ATK_A=12\n")
 
+    def test_evaluation_parameters_need_a_side_that_plays_classical(self):
+        for options in ([], ["EvalType=NNUE"]):
+            with self.subTest(options=options), self.assertRaisesRegex(fcm.LauncherError, "only Classical reads"):
+                self.check("evaluation", "ATK_A=12\n", options)
+        self.assertEqual({"ATK_A": 12}, self.check("evaluation", "ATK_A=12\n", ["EvalType=Classical"])["new"]["applied"])
+
     def test_an_echo_that_differs_from_the_file_is_refused(self):
         bench = Bench(self)
         fake_executable(bench.dir / "jdk" / "bin" / "java",
@@ -512,9 +519,9 @@ class LauncherParameterFiles(unittest.TestCase):
         self.addCleanup(shutil.rmtree, folder, True)
         f = folder / "o.txt"
 
-        def trial(text):
+        def trial(text, options=("EvalType=Classical",)):
             f.write_text(text, encoding="utf-8")
-            args = fcm.build_arguments("java", jar, jar, "5+0.05", 4, 1, 1, [], [], "m.pgn", None, "random", 1, str(f), None)
+            args = fcm.build_arguments("java", jar, jar, "5+0.05", 4, 1, 1, options, [], "m.pgn", None, "random", 1, str(f), None)
             return fcm.verify_param_overrides(args, {0: str(f)})
 
         self.assertEqual({"ATK_WEIGHT_KNIGHT": 7, "TEMPO": 18}, trial("ATK_WEIGHT_KNIGHT=7\nTEMPO=18\n")["new"]["applied"])
@@ -522,6 +529,9 @@ class LauncherParameterFiles(unittest.TestCase):
                               ("CONTEMPT_VALUE=5\n", "ignores a parameter")):
             with self.assertRaisesRegex(fcm.LauncherError, message):
                 trial(text)
+        with self.assertRaisesRegex(fcm.LauncherError, "only Classical reads"):
+            trial("TEMPO=18\n", [])
+        self.assertEqual({"RFP_MARGIN": 90}, trial("RFP_MARGIN=90\n", [])["new"]["applied"])
 
     def test_the_launcher_plays_nothing_when_the_check_fails(self):
         bench = Bench(self, engine_mode="ignore")

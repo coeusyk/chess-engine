@@ -193,7 +193,7 @@ def validate_options(config: EngineConfig, advertised: Sequence[str]) -> List[st
         if strict != "true":
             reasons.append("EvalType=NNUE without StrictNnue=true")
     elif eval_file:
-        reasons.append("EvalFile is set but EvalType is not NNUE: the network would never be used")
+        reasons.append("EvalFile is set without EvalType=NNUE: it would never be used, or used without its checks")
     return reasons
 
 
@@ -331,6 +331,9 @@ def preflight(config: EngineConfig, pins: Optional[Pins], *, timeout: float = 20
             strict = [l for l in engine.seen if l.startswith("info string NNUE strict mode:")]
             raise PreflightError(EXIT_ENGINE_FAILED, strict or ["the engine exited before readyok"])
         reported = next((m.group(1) for m in (_LOADED.match(l) for l in engine.seen) if m), None)
+        if reported is not None and not is_nnue:
+            raise PreflightError(EXIT_REJECTED, [f"this side does not name EvalType=NNUE and the engine loaded the network {reported}: "
+                                                 "give it EvalType=Classical or EvalType=NNUE"])
         manifest_state = "not-applicable"
         if is_nnue:
             if reported is None:
@@ -378,6 +381,22 @@ def recheck(record: Mapping[str, object], eval_file: Optional[str]) -> None:
         return
     if not eval_file or not Path(eval_file).is_file() or _hash(Path(eval_file)) != record["nnue_sha256"]:
         raise PreflightError(EXIT_PIN, ["the network file changed since it was verified"])
+
+
+def names_evaluator(options: Sequence[str]) -> bool:
+    return any(option.partition("=")[0].strip().casefold() == "evaltype" for option in options)
+
+
+def require_named(new_options: Sequence[str], old_options: Sequence[str]) -> None:
+    """A registered match names the evaluator of both sides: the default of a jar depends on its version."""
+    for side, options in (("new", new_options), ("old", old_options)):
+        if not names_evaluator(options):
+            raise PreflightError(EXIT_REJECTED, [f"The {side} side names no evaluator. A registered match needs EvalType=Classical or "
+                                                 "EvalType=NNUE on both sides."])
+
+
+UNNAMED_EVALUATOR = ("WARNING: neither side names EvalType, so each jar plays its own default: NNUE since 2027-01-02, Classical "
+                     "before. A change of Classical is not tested by jars that start with NNUE.")
 
 
 def match_pins(args: argparse.Namespace) -> Dict[str, Tuple[str, str]]:

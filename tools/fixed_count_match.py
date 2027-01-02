@@ -106,6 +106,8 @@ def build_record(*, args: argparse.Namespace, cutechess: str, java: str, new_jar
 
 def verify_nnue_sides(args: argparse.Namespace, cc_args: Sequence[str]) -> Dict[str, Any]:
     try:
+        if args.strict_inputs:
+            nnue_preflight.require_named(args.new_option, args.old_option)
         return nnue_preflight.verify_match(cc_args, nnue_preflight.match_pins(args))
     except nnue_preflight.PreflightError as error:
         raise LauncherError(str(error)) from error
@@ -159,6 +161,7 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     p.add_argument("--tc", default="5+0.05")
     p.add_argument("--concurrency", type=int, default=6)
     p.add_argument("--engine-threads", type=int, default=1)
+    p.add_argument("--strict-inputs", action="store_true", help="For registered matches: both sides have to name EvalType.")
     p.add_argument("--openings-file", default=None)
     p.add_argument("--allow-startpos", action="store_true")
     p.add_argument("--opening-order", choices=("random", "sequential"), default="random")
@@ -237,7 +240,11 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         expected = json.loads(Path(args.expected_argument_manifest_path).read_text(encoding="utf-8-sig"))
         if expected.get("Executable") != manifest["Executable"] or list(expected.get("Arguments", [])) != cc_args:
             raise LauncherError("Actual Cute Chess arguments differ from the prepared manifest.")
+    # Before the handshake, as in sprt_linux.py: an engine that refuses its parameter file says why only here.
+    override_echo = verify_param_overrides(cc_args, override_files) if override_files else {}
     nnue_records = verify_nnue_sides(args, cc_args)
+    if not nnue_preflight.names_evaluator(args.new_option + args.old_option):
+        print(nnue_preflight.UNNAMED_EVALUATOR, file=sys.stderr)
     record = build_record(args=args, cutechess=cutechess, java=java, new_jar=new_jar, old_jar=old_jar, book=book,
                           cc_args=cc_args, wsl=sprt_linux.is_wsl(env=env))
     if nnue_records:
@@ -246,6 +253,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         record["param_overrides"] = {("new" if side == 0 else "old"): {"file": Path(path).name,
                                                                           "sha256": sprt_linux.file_sha256(Path(path))}
                                      for side, path in override_files.items()}
+        record["param_overrides_echo"] = override_echo
     if args.expected_provenance_path:
         check_expected(json.loads(Path(args.expected_provenance_path).read_text(encoding="utf-8-sig")), record)
     if args.argument_manifest_path:
@@ -259,10 +267,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     if args.prepare_only:
         return 0
 
-    recheck_nnue_sides({side: r for side, r in nnue_records.items() if r.get("nnue_sha256")}, cc_args)
-    if override_files:
-        record["param_overrides_echo"] = verify_param_overrides(cc_args, override_files)
-        sprt_linux.write_json(Path(args.provenance_path), record)
+    recheck_nnue_sides({side: r for side, r in nnue_records.items() if args.strict_inputs or r.get("nnue_sha256")}, cc_args)
     stop: Dict[str, Any] = {}
     exit_code = sprt_linux.stream_cutechess(cutechess, cc_args, log_out, stop)
     record["finished_utc"] = sprt_linux.utc_now()
@@ -272,7 +277,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         # engine's strict mode catches a network that cannot be loaded but not a different valid one, so the
         # file is checked again once the run is over, and the result is part of the evidence.
         try:
-            recheck_nnue_sides({side: r for side, r in nnue_records.items() if r.get("nnue_sha256")}, cc_args)
+            recheck_nnue_sides({side: r for side, r in nnue_records.items() if args.strict_inputs or r.get("nnue_sha256")}, cc_args)
             record["nnue_network_unchanged_after_run"] = True
         except LauncherError:
             record["nnue_network_unchanged_after_run"] = False

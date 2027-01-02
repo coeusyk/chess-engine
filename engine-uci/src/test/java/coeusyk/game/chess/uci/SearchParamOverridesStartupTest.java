@@ -31,7 +31,7 @@ class SearchParamOverridesStartupTest {
         return run(List.of(), overrides);
     }
 
-    private Run run(List<String> vmOptions, String overrides) throws Exception {
+    private Run run(List<String> vmOptions, String overrides, String... arguments) throws Exception {
         String javaBinary = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win") ? "java.exe" : "java";
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", javaBinary).toString());
@@ -42,6 +42,7 @@ class SearchParamOverridesStartupTest {
             Path file = Files.writeString(dir.resolve("overrides.txt"), overrides);
             command.addAll(List.of("--param-overrides", file.toString()));
         }
+        command.addAll(List.of(arguments));
         Path stderrFile = Files.createTempFile(dir, "stderr", ".txt");
         ProcessBuilder builder = new ProcessBuilder(command);
         builder.redirectError(stderrFile.toFile());
@@ -67,6 +68,17 @@ class SearchParamOverridesStartupTest {
     void noSearchLineIsPrintedWhenEverySearchValueIsProduction() throws Exception {
         assertFalse(run("TEMPO=17\nRFP_MARGIN=80\n").stderr().contains("off production"));
         assertFalse(run(null).stderr().contains("off production"));
+    }
+
+    /** The default evaluator is the network, which does not read them, so a tuning run that forgets EvalType would be flat. */
+    @Test
+    void evaluationKeysAreNamedAsClassicalOnlyAndSearchKeysAreNot() throws Exception {
+        String warning = "evaluation parameters belong to Classical";
+        assertTrue(run("RFP_MARGIN=90\nTEMPO=18\n").stderr().contains(warning));
+        assertFalse(run("RFP_MARGIN=90\nCONTEMPT_THRESHOLD=10\n").stderr().contains(warning));
+        assertFalse(run(List.of(), "TEMPO=18\n", "--eval-type", "Classical").stderr().contains(warning));
+        assertFalse(run(List.of(), "TEMPO=18\n", "--bench", "1").stderr().contains(warning), "the bench measures Classical");
+        assertTrue(run(List.of(), "TEMPO=18\n", "--bench", "1", "--eval-type", "NNUE").stderr().contains(warning));
     }
 
     @Test

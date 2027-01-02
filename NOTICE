@@ -45,8 +45,7 @@ Fathom, the Syzygy tablebase probing code (translated to Java)
   are in engine-core/src/test/resources/syzygy/ (see the README there) and in
   no jar.
 
-Empyrean I network (only in a jar built with -Dvex.networkDir, where it is
-nnue/empyrean-1.nnue)
+Empyrean I network (nnue/empyrean-1.nnue inside an engine-uci jar)
   Copyright (c) 2026 Yash Karecha (coeusyk)
   Distributed under the GNU General Public License, version 3 (LICENSE), like
   Vex.

@@ -55,6 +55,16 @@ class BenchGate(unittest.TestCase):
             broken[2][field] = bad
             self.assertEqual("INVALID", bench_gate.check(broken, "ref", "cand")["verdict"], (field, bad))
 
+    def test_two_evaluators_are_never_compared(self):
+        named = [dict(r, evaluator="Classical") for r in records(LMP_OFF)]
+        self.assertEqual("PASS", bench_gate.check(named, "ref", "cand")["verdict"])
+        for r in named:
+            if r["variant"] == "cand":
+                r["evaluator"] = "NNUE"
+        r = bench_gate.check(named, "ref", "cand")
+        self.assertEqual("INVALID", r["verdict"])
+        self.assertIn("different evaluators", r["reasons"][0])
+
     def test_the_same_name_for_reference_and_candidate_is_rejected(self):
         self.assertEqual("INVALID", bench_gate.check(records(LMP_OFF), "ref", "ref")["verdict"])
 

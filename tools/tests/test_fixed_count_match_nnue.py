@@ -136,6 +136,36 @@ class Refusals(Case):
         stream.assert_not_called()
 
 
+class RegisteredMatches(Case):
+    BOTH = ("--new-option", "EvalType=Classical", "--old-option", "EvalType=Classical")
+
+    def prepare(self, *extra):
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            code = self.run_fixed(self.ws.fargv("--prepare-only", "--argument-manifest-path", str(self.ws.dir / "m.json"), *extra))
+        return code, err.getvalue()
+
+    def test_strict_inputs_need_both_evaluators(self):
+        for options in ((), self.BOTH[:2], self.BOTH[2:]):
+            with self.subTest(options=options), self.assertRaisesRegex(LauncherError, "side names no evaluator"):
+                self.prepare("--strict-inputs", *options)
+        self.assertEqual((0, ""), self.prepare("--strict-inputs", *self.BOTH))
+
+    def test_a_match_without_a_named_evaluator_says_so_and_still_runs(self):
+        code, err = self.prepare()
+        self.assertEqual(0, code)
+        self.assertIn("neither side names EvalType", err)
+
+    def test_a_strict_classical_jar_changed_after_the_preflight_is_refused_before_launch(self):
+        original = fixed.recheck_nnue_sides
+
+        def replace_then_check(records, cc_args):
+            self.ws.new.write_bytes(b"another jar")
+            original(records, cc_args)
+        with mock.patch.object(fixed, "recheck_nnue_sides", replace_then_check), self.assertRaisesRegex(LauncherError, "JAR file changed"):
+            self.run_fixed(self.ws.fargv("--strict-inputs", *self.BOTH))
+        self.assertFalse(self.ws.marker.exists())
+
+
 class IntentNotExactCase(Case):
     """The engine lower-cases option names, compares the EvalType value ignoring case and lets the last duplicate
     win, so an exact-case gate would let each of these start an unverified NNUE match."""

@@ -9,8 +9,8 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 /**
- * Empyrean I inside the jar. The file is not in the repository: the {@code bundled-network} profile of this module
- * copies it in at build time ({@code -Dvex.networkDir=DIR}), so a plain build has no network. Its bytes must have the
+ * Empyrean I inside the jar, the default evaluator. The build of this module copies it in from
+ * {@code networks/empyrean-1} and refuses to package any other file. Its bytes must have the
  * SHA-256 below, which is the network the qualification measured.
  */
 final class BundledNetwork {
