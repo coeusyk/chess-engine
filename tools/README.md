@@ -179,8 +179,9 @@ in PowerShell, or repeated `--new-option` or `--old-option` in Python. On each N
 and SHA-256 with `-NewNnueUuid` and `-NewNnueSha256` (or their `Old` equivalents), or
 `--new-nnue-uuid` and `--new-nnue-sha256` (or their `--old-` equivalents).
 An omitted evaluator leaves each jar to its own default: NNUE with the bundled network since 2027-01-02, Classical up to
-v0.10.0. Name `EvalType` on both sides. When only one side names it, the preflight refuses an unnamed side that would start
-with NNUE. When neither does, the launchers only print a warning, and a test of a Classical change would play two engines that never run it.
+v0.10.0. Registered matches use `-StrictInputs` or `--strict-inputs`, which needs `EvalType` on both sides and always starts both
+engines in the preflight. Other runs stay as they were: when only one side names it, the preflight refuses the other side if it loads a
+network, and when neither does, the launchers print a warning. A test of a Classical change would then play two engines that never run it.
 Evaluation parameters (`--new-param-overrides`) are refused for a side without `EvalType=Classical`, because no other evaluator reads them.
 
 Use `-PrepareOnly -ArgumentManifestPath <path>` or `--prepare-only --argument-manifest-path <path>`

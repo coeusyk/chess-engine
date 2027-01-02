@@ -106,6 +106,8 @@ def build_record(*, args: argparse.Namespace, cutechess: str, java: str, new_jar
 
 def verify_nnue_sides(args: argparse.Namespace, cc_args: Sequence[str]) -> Dict[str, Any]:
     try:
+        if args.strict_inputs:
+            nnue_preflight.require_named(args.new_option, args.old_option)
         return nnue_preflight.verify_match(cc_args, nnue_preflight.match_pins(args))
     except nnue_preflight.PreflightError as error:
         raise LauncherError(str(error)) from error
@@ -159,6 +161,7 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     p.add_argument("--tc", default="5+0.05")
     p.add_argument("--concurrency", type=int, default=6)
     p.add_argument("--engine-threads", type=int, default=1)
+    p.add_argument("--strict-inputs", action="store_true", help="For registered matches: both sides have to name EvalType.")
     p.add_argument("--openings-file", default=None)
     p.add_argument("--allow-startpos", action="store_true")
     p.add_argument("--opening-order", choices=("random", "sequential"), default="random")
@@ -240,7 +243,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     # Before the handshake, as in sprt_linux.py: an engine that refuses its parameter file says why only here.
     override_echo = verify_param_overrides(cc_args, override_files) if override_files else {}
     nnue_records = verify_nnue_sides(args, cc_args)
-    if not any(option.partition("=")[0].strip().casefold() == "evaltype" for option in args.new_option + args.old_option):
+    if not nnue_preflight.names_evaluator(args.new_option + args.old_option):
         print(nnue_preflight.UNNAMED_EVALUATOR, file=sys.stderr)
     record = build_record(args=args, cutechess=cutechess, java=java, new_jar=new_jar, old_jar=old_jar, book=book,
                           cc_args=cc_args, wsl=sprt_linux.is_wsl(env=env))

@@ -437,6 +437,8 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     p.add_argument("--engine-threads", type=int, default=1)
     p.add_argument("--min-games", type=int, default=0, help="Legacy default-cap hint. It never delays an SPRT stop.")
     p.add_argument("--max-games", type=int, default=0)
+    p.add_argument("--strict-inputs", action="store_true",
+                   help="For registered matches: both sides have to name EvalType, and the preflight always starts both engines.")
     p.add_argument("--openings-file", default=None)
     p.add_argument("--allow-startpos", action="store_true")
     p.add_argument("--opening-order", choices=("random", "sequential"), default="random")
@@ -552,10 +554,11 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         verify_evaluator = (any(uuid or sha for uuid, sha in pins.values())
                             or any(option.partition("=")[0].strip() in {"evaltype", "evalfile", "strictnnue"}
                                    and option != "evaltype=classical" for option in evaluator_options))
+        if args.strict_inputs:
+            preflight.require_named(args.new_option, args.old_option)
         # One side alone naming Classical is checked as well: the other jar may start with NNUE.
-        named = [any(option.partition("=")[0].strip().casefold() == "evaltype" for option in options)
-                 for options in (args.new_option, args.old_option)]
-        verify_evaluator = verify_evaluator or named[0] != named[1]
+        named = [preflight.names_evaluator(options) for options in (args.new_option, args.old_option)]
+        verify_evaluator = verify_evaluator or args.strict_inputs or named[0] != named[1]
         if not any(named):
             print(preflight.UNNAMED_EVALUATOR, file=sys.stderr)
         nnue_records = preflight.verify_match(cc_args, pins) if verify_evaluator else {}

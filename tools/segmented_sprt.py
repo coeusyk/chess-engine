@@ -173,6 +173,11 @@ def engine_options(hash_mb: int, extra: Sequence[str]) -> List[str]:
 def check_settings(args: argparse.Namespace) -> None:
     if not (args.elo0 < args.elo1 and 0 < args.alpha < 0.5 and 0 < args.beta < 0.5):
         raise ConfigError("elo0 must be below elo1, and alpha and beta between 0 and 0.5")
+    evaluators = [[o.partition("=")[2] for o in options if o.partition("=")[0].strip().casefold() == "evaltype"]
+                  for options in (args.new_option, args.old_option)]
+    if evaluators != [["Classical"], ["Classical"]]:  # every campaign is registered, and a network needs an EvalFile, which is a local file
+        raise ConfigError("both sides need the option EvalType=Classical: a campaign names its evaluators, and a segmented run does "
+                          "not support a network yet")
     if args.seed < 0 or args.max_time_losses < 0 or args.concurrency < 1 or args.hash < 1 or args.threads < 1 or not args.tc:
         raise ConfigError("seed and max-time-losses must not be negative, concurrency, hash and threads must be positive")
     for option in [*args.new_option, *args.old_option]:

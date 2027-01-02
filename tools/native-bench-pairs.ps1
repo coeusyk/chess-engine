@@ -74,9 +74,9 @@ for ($pair = 1; $pair -le $Pairs; $pair++) {
         $nodes = [regex]::Match($out, 'Nodes searched:\s*(\d+)').Groups[1].Value
         $time = [regex]::Match($out, 'Time\s*:\s*(\d+)\s*ms').Groups[1].Value
         $nps = [regex]::Match($out, 'NPS\s*:\s*(\d+)').Groups[1].Value
-        $evaluator = [regex]::Match($out, '\| evaluator (\w+)').Groups[1].Value
+        $evaluator = [regex]::Match($out, '\| evaluator (\w+)(?: \(([^)]+)\))?')
         if (-not $nodes -or -not $time -or -not $nps) { throw "Could not parse bench output for $($v.name) pair $pair" }
-        $records += [pscustomobject]@{ pair = $pair; variant = $v.name; evaluator = $evaluator; nodes = [int64]$nodes; time_ms = [int64]$time; nps = [int64]$nps }
+        $records += [pscustomobject]@{ pair = $pair; variant = $v.name; evaluator = $evaluator.Groups[1].Value; network = $evaluator.Groups[2].Value; nodes = [int64]$nodes; time_ms = [int64]$time; nps = [int64]$nps }
     }
 }
 
@@ -94,6 +94,7 @@ foreach ($v in $list) {
     $summary.variants[$v.name] = [ordered]@{
         jar_sha256 = $jars[$v.name]
         evaluator = @($r.evaluator | Select-Object -Unique) -join ', '
+        network = @($r.network | Select-Object -Unique) -join ', '
         nodes = Stat ($r | ForEach-Object { $_.nodes })
         time_ms = Stat ($r | ForEach-Object { $_.time_ms })
         nps = Stat ($r | ForEach-Object { $_.nps })

@@ -12,6 +12,8 @@ An SPRT is played as a fixed sequence of short matches called segments. The defa
 - `run` plays segment after segment through the unchanged `tools/fixed_count_match.py`. A segment is counted only after its archive has been validated, by one fsynced line in `ledger.jsonl`. The ledger is the only state.
 - The statistic is the Cute Chess LLR of `tools/release-sprt-analyze.py` evaluated on the summed counts of the committed segments. The bounds are inclusive. A bound beats the cap.
 
+`prepare` needs `--new-option EvalType=Classical --old-option EvalType=Classical`. Every campaign is registered, so it names its evaluators, and a segmented run cannot play a network yet: the preflight checks a network through `EvalFile`, and `prepare` refuses options that name a local file.
+
 The defaults are elo0 0, elo1 5, alpha and beta 0.05 (bounds +/-2.9444), 5+0.05, concurrency 6, Hash 16 and Threads 1. Everything given to `prepare` is fixed from then on and recorded in the manifest, together with the SHA-256 of both jars, the optional parameter files, the book, the schedule, the Cute Chess executable, the Java version line, the argument array (with every local path replaced by a placeholder) and each tool the run depends on. A session whose files differ from the manifest is refused, and the message names every item that changed.
 
 `prepare` requires `--max-time-losses N`, the limit for the whole run from its preregistration. There is no default. The SPRTs and screens of Phase 24 registered no time loss (0), and the SPSA loop allowed one per iteration.

@@ -44,6 +44,9 @@ def fake_executable(path: Path, body: str) -> Path:
     return path
 
 
+CLASSICAL = ("--new-option", "EvalType=Classical", "--old-option", "EvalType=Classical")
+
+
 class Bench:
     """A temp directory with two jars, a book, a fake java and a fake cutechess that run sim_cutechess.py."""
 
@@ -75,7 +78,7 @@ class Bench:
 
     def prepare_args(self, *extra, seed=11, cap=256, max_time_losses=0, **kw):
         return seg.build_parser().parse_args(self.args("prepare", "--seed", str(seed), "--cap-games", str(cap),
-                                                       "--max-time-losses", str(max_time_losses), *extra, **kw))
+                                                       "--max-time-losses", str(max_time_losses), *CLASSICAL, *extra, **kw))
 
     def prepare(self, *extra, **kw):
         args = self.prepare_args(*extra, **kw)
@@ -1114,8 +1117,13 @@ class ReportTests(SupervisorCase):
         self.segment_break("0002-attempt-1:illegal")
         run_dir = ["--run-dir", str(self.bench.run_dir)]
         files = ["--new", str(self.bench.new), "--old", str(self.bench.old), "--openings-file", str(self.bench.book)]
-        self.assertEqual(main("prepare", *run_dir, *files, "--seed", "11", "--cap-games", "256", "--max-time-losses", "0")[0], 0)
-        self.assertEqual(main("prepare", *run_dir, *files, "--seed", "11", "--cap-games", "256", "--max-time-losses", "0")[0], 1)
+        settings = ["--seed", "11", "--cap-games", "256", "--max-time-losses", "0"]
+        for options in ((), CLASSICAL[:2], CLASSICAL[2:], CLASSICAL[:2] + ("--old-option", "EvalType=NNUE")):
+            code, out = main("prepare", *run_dir, *files, *settings, *options)
+            self.assertEqual(code, 1)
+            self.assertIn("both sides need the option EvalType=Classical", out)
+        self.assertEqual(main("prepare", *run_dir, *files, *settings, *CLASSICAL)[0], 0)
+        self.assertEqual(main("prepare", *run_dir, *files, *settings, *CLASSICAL)[0], 1)
         self.assertEqual(main("pause", *run_dir)[0], 0)
         self.assertTrue((self.bench.run_dir / "PAUSE").exists())
         self.assertEqual(main("run", *run_dir, *files)[0], 2)  # the pause requested before the first segment is taken at once
