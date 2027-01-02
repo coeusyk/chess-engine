@@ -43,7 +43,7 @@ Replacing the network and adopting a default are two questions with separate gat
 | Default evaluator: the owner's decision | Empyrean I is adopted on 2027-01-02, subject to the qualification of the release build | entry below |
 | Default evaluator: the change itself | merged into `develop` with #659 | entry below |
 | Release qualification of v0.11.0 | on hold since 2027-01-02, until an improvement in strength is demonstrated | section 5 of the plan |
-| Memory of `h512_s8_a`: cause and remedies | authorized on 2027-01-02 as an investigation, without an engine change, a match or a new qualification | last entry below |
+| Memory of `h512_s8_a`: cause and remedies | investigated on 2027-01-02. The cause is a compiler limit that affects Empyrean I as well. A correction is recommended and not decided | `docs/engineering/investigations/2027-01-02-vector-store-allocation.md` |
 
 The external campaign also serves #414 under Parallax (#397). It replaces none of the results recorded there.
 
@@ -246,3 +246,32 @@ The external campaign also serves #414 under Parallax (#397). It replaces none o
 - **`h512_s8_a` is the leading candidate for the next network, and its memory is the first question.** The phase now includes finding the cause of 516 MiB with four threads and the vector module, and whether the network can be qualified after all.
 - **The failed assessment stays as it is.** The registered limit was 368 MiB and one of five rounds reached 516. The measured results, the limits and the decision to skip stage 3 stand. Diagnostic runs of the investigation are no qualification evidence and replace nothing. A new attempt needs its own registration and the owner's approval.
 - Read-only work, temporary instrumentation and bounded diagnostic runs are authorized. Engine changes, training, matches and new qualification attempts are not.
+
+### [2027-01-02] The memory of `h512_s8_a` comes from a compiler limit, and Empyrean I has it too
+
+**Built:** nothing in the engine. The study `docs/engineering/investigations/2027-01-02-vector-store-allocation.md` with its data folder. All runs are diagnostic.
+
+**Findings:**
+- **Cause.** With several threads, some starts compile the accumulator update so that every stored vector becomes two heap objects, for the rest of the process. HotSpot adds up failed class checks over all inlined methods, and from 100 on (`PerMethodTrapLimit`) it compiles in a way that loses the vector's class. Raising the limit removed the behaviour (0 of 24 runs against 18 of 24). In the compiler's logs the border at 100 holds at all 1,448 calls that were looked at.
+- **The 516 MiB were garbage in real pages.** Live objects take about 100 MiB with four threads for both networks. The measurement of 2027-01-01 was right.
+- **It costs speed and memory.** An affected process allocates 4 to 17 GiB per second. With eight threads its main thread searches 30 to 47 percent fewer nodes per second with `h512_s8_a`, and 11 to 36 percent fewer with Empyrean I.
+- **Empyrean I is affected as well,** in 16 of 22 long runs with eight threads, and with 256-bit vectors in 2 of 16 with four. So this is a defect of the default evaluator on `develop` and of NNUE in the released v0.10.0, whatever becomes of `h512_s8_a`. One thread was never affected, and matches with one thread are not touched.
+
+**Decisions Made:**
+- **The failed assessment stands.** The limit of 368 MiB, the five recorded rounds and the skipped stage 3 are unchanged. That the cause is now known does not turn the failure into a pass.
+- **Recommended, not decided: state the exact vector class after every operation of the five accumulator kernels.** One constant and three small methods in `NnueAccumulatorVectorOps`. As a diagnostic class in front of the released jar it had no affected run in 56 with several threads, in 32 more with 256-bit vectors and in 24 games of twelve searches. It has the speed of an unaffected process and identical node counts. It does not make long games small: with eight threads they still peak at 0.9 to 1.2 GiB with either network, because the collector keeps the heap it has grown. Warming up on one thread also works, but it costs start-up time and depends on timing, so it is the fallback.
+- **Rejected as remedies:** heap limits and another collector (they lower the number and keep the lost speed), one vector width everywhere (more garbage while the code warms up, and 1 of 44 runs still affected), and a JVM option (a jar cannot carry it).
+
+**Proposed next, each step with its own approval by the owner:**
+1. **The correction of the kernels, as a change of its own.** It is worth making for Empyrean I alone. Accepted when the vector kernels equal the scalar ones in the existing tests, the 31 node counts at depth 13 are unchanged for Classical and both networks, the native time gate passes with Empyrean I and Classical, and a new test that starts Java with a limit of 0 fails on the old kernels and passes on the new ones. In the study that separated them with one thread in 12 of 12 runs. In addition, 20 fresh processes each with four and eight threads and both networks stay below 100 MiB of garbage per second after the first two seconds of a search of 12.
+2. **A fresh registration of the resource check of `h512_s8_a`** on a build with that correction, approved before its first run. Proposed: the limits of 320 and 368 MiB unchanged, the same scenario, 20 rounds in place of 5, and the allocation limit of step 1 as an additional gate. Classical and Empyrean I run beside it. The peak in a game of twelve searches is reported without a limit, because both networks reach about 500 MiB there with four threads, with or without the correction.
+3. **Only after step 2 passes: the match of `h512_s8_a` against Empyrean I** by the rules that were registered for stage 3, and a control with four threads, where this defect showed. The change moves no score, so the tactical results of stage 1 can be carried over if the node counts agree. The owner decides that in the registration.
+4. v0.11.0 comes back into view if that match shows the gain that the phase now asks for.
+
+**Broke / Fixed:**
+- The first explanation was wrong: two vector classes in a shared type profile are present in every affected run, and producing them on purpose prevented the behaviour. The failed prediction led to the real cause. The study keeps it.
+- Two independent reviews (Opus 5.6 and Gemini Helium) found the cause supported and the correction right. They also found that mixed vector widths are not the only source of the failed checks, and several sentences that said too much. All of it is corrected in the study.
+- The first remedy, the exact class at the five stores only, passed 148 runs and was not complete. Lowering the compiler's limit showed it.
+- Two arms of one series had the same name and overwrote each other's heap logs. The series was discarded and repeated.
+
+**Measurements:** in the study. The engine, the networks and the registered records were not changed.

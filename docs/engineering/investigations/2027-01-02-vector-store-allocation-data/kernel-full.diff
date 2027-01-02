@@ -1,0 +1,52 @@
+--- a/NnueAccumulatorVectorOps.java
++++ b/NnueAccumulatorVectorOps.java
+@@ -163,15 +163,17 @@
+ 
+     private static int dotHalfSquared(short[] acc, int[] outWeights, int offset, int qa) {
+         int width = acc.length;
+-        int bound = HALF_SPECIES.loopBound(width);
+-        ShortVector zero = ShortVector.zero(HALF_SPECIES);
+-        ShortVector top = ShortVector.broadcast(HALF_SPECIES, (short) qa);
++        int bound = SPECIES.loopBound(width);
++        ShortVector zero = ShortVector.zero(SPECIES);
++        ShortVector top = ShortVector.broadcast(SPECIES, (short) qa);
+         IntVector sum = IntVector.zero(INT_SPECIES);
+         int i = 0;
+-        for (; i < bound; i += HALF_SPECIES.length()) {
+-            IntVector a = (IntVector) ShortVector.fromArray(HALF_SPECIES, acc, i).max(zero).min(top)
+-                    .convertShape(VectorOperators.S2I, INT_SPECIES, 0);
+-            sum = a.mul(a).mul(IntVector.fromArray(INT_SPECIES, outWeights, offset + i)).add(sum);
++        for (; i < bound; i += SPECIES.length()) {
++            ShortVector clamped = ShortVector.fromArray(SPECIES, acc, i).max(zero).min(top);
++            IntVector a = (IntVector) clamped.convertShape(VectorOperators.S2I, INT_SPECIES, 0);
++            sum = a.mul(a).mul(IntVector.fromArray(INT_SPECIES, outWeights, offset + i + 0)).add(sum);
++            a = (IntVector) clamped.convertShape(VectorOperators.S2I, INT_SPECIES, 1);
++            sum = a.mul(a).mul(IntVector.fromArray(INT_SPECIES, outWeights, offset + i + INT_SPECIES.length())).add(sum);
+         }
+         int result = sum.reduceLanes(VectorOperators.ADD);
+         for (; i < width; i++) {
+@@ -183,15 +185,17 @@
+ 
+     private static int dotHalf(short[] acc, int[] outWeights, int offset, int qa) {
+         int width = acc.length;
+-        int bound = HALF_SPECIES.loopBound(width);
+-        ShortVector zero = ShortVector.zero(HALF_SPECIES);
+-        ShortVector top = ShortVector.broadcast(HALF_SPECIES, (short) qa);
++        int bound = SPECIES.loopBound(width);
++        ShortVector zero = ShortVector.zero(SPECIES);
++        ShortVector top = ShortVector.broadcast(SPECIES, (short) qa);
+         IntVector sum = IntVector.zero(INT_SPECIES);
+         int i = 0;
+-        for (; i < bound; i += HALF_SPECIES.length()) {
+-            IntVector activation = (IntVector) ShortVector.fromArray(HALF_SPECIES, acc, i).max(zero).min(top)
+-                    .convertShape(VectorOperators.S2I, INT_SPECIES, 0);
+-            sum = activation.mul(IntVector.fromArray(INT_SPECIES, outWeights, offset + i)).add(sum);
++        for (; i < bound; i += SPECIES.length()) {
++            ShortVector clamped = ShortVector.fromArray(SPECIES, acc, i).max(zero).min(top);
++            IntVector a = (IntVector) clamped.convertShape(VectorOperators.S2I, INT_SPECIES, 0);
++            sum = a.mul(IntVector.fromArray(INT_SPECIES, outWeights, offset + i + 0)).add(sum);
++            a = (IntVector) clamped.convertShape(VectorOperators.S2I, INT_SPECIES, 1);
++            sum = a.mul(IntVector.fromArray(INT_SPECIES, outWeights, offset + i + INT_SPECIES.length())).add(sum);
+         }
+         int result = sum.reduceLanes(VectorOperators.ADD);
+         for (; i < width; i++) {

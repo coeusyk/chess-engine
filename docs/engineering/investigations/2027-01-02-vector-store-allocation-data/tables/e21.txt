@@ -1,0 +1,5 @@
+arm                        bad mode | peak median (max) | MiB/s after 2 s, good / bad | nps good / bad
+h512 t8 ops jit             0 of  6 |   470 (  513) |     107 /       - |  303156 /       -
+h512 t8 ops limit20 jit     0 of  6 |   455 (  473) |     102 /       - |  296992 /       -
+e1 t8 ops jit               0 of  6 |   415 (  457) |      83 /       - |  311961 /       -
+e1 t8 ops limit20 jit       0 of  6 |   399 (  437) |      79 /       - |  329732 /       -

@@ -1,0 +1,28 @@
+h512 t4 ops game
+   MiB per search    195      0      0      0    295    295      0      0      0      0      0      0 | median nps of searches 2 to 12 443813 | peak 503, after 20 idle seconds 467
+   MiB per search    187      0      0      0    292    292      0      0      0      0      0      0 | median nps of searches 2 to 12 440515 | peak 500, after 20 idle seconds 457
+   MiB per search    195      0      0      0    295    295      0      0      0      0      0      0 | median nps of searches 2 to 12 464917 | peak 500, after 20 idle seconds 465
+   MiB per search    195      0      0      0    292    292      0      0      0      0      0      0 | median nps of searches 2 to 12 438416 | peak 499, after 20 idle seconds 464
+   MiB per search    199      0      0      0    291    291      0      0      0      0      0      0 | median nps of searches 2 to 12 446058 | peak 504, after 20 idle seconds 460
+   MiB per search    191      0      0      0    292      0      0      0      0      0      0      0 | median nps of searches 2 to 12 369003 | peak 517, after 20 idle seconds 470
+h512 t8 ops game
+   MiB per search    511      0      0      0      0      0      0      0      0      0    728      0 | median nps of searches 2 to 12 389128 | peak 1177, after 20 idle seconds 1158
+   MiB per search    215      0    295    295      0      0      0      0      0      0      0      0 | median nps of searches 2 to 12 381833 | peak 1119, after 20 idle seconds 1097
+   MiB per search    215      0    295    295      0      0      0      0      0      0      0      0 | median nps of searches 2 to 12 362278 | peak 1119, after 20 idle seconds 1094
+   MiB per search    215    292    292      0      0      0      0      0      0      0      0      0 | median nps of searches 2 to 12 387788 | peak 1146, after 20 idle seconds 1140
+   MiB per search    215      0    296      0      0      0      0      0      0      0      0      0 | median nps of searches 2 to 12 419206 | peak 1152, after 20 idle seconds 1147
+   MiB per search    215    295    295      0      0      0      0      0      0      0      0      0 | median nps of searches 2 to 12 298787 | peak 1161, after 20 idle seconds 1136
+e1 t4 ops game
+   MiB per search    207      0      0      0      0      0    291    291      0      0      0      0 | median nps of searches 2 to 12 477093 | peak 496, after 20 idle seconds 457
+   MiB per search    207      0      0      0      0      0    291    291      0      0      0      0 | median nps of searches 2 to 12 475164 | peak 494, after 20 idle seconds 458
+   MiB per search    206      0      0      0      0      0      0    296      0      0      0      0 | median nps of searches 2 to 12 471783 | peak 496, after 20 idle seconds 460
+   MiB per search    207      0      0      0      0      0    291    291      0      0      0      0 | median nps of searches 2 to 12 487518 | peak 493, after 20 idle seconds 458
+   MiB per search    199      0      0      0      0      0    295    295      0      0      0      0 | median nps of searches 2 to 12 349044 | peak 493, after 20 idle seconds 456
+   MiB per search    207      0      0      0      0      0    292      0      0      0      0      0 | median nps of searches 2 to 12 339519 | peak 491, after 20 idle seconds 457
+e1 t8 ops game
+   MiB per search    219      0    296      0      0      0      0      0      0      0    540      0 | median nps of searches 2 to 12 394846 | peak 936, after 20 idle seconds 907
+   MiB per search    218      0    296    296      0      0      0      0      0      0    524      0 | median nps of searches 2 to 12 402379 | peak 866, after 20 idle seconds 837
+   MiB per search    217    295    295      0      0      0      0      0      0    496      0      0 | median nps of searches 2 to 12 433201 | peak 878, after 20 idle seconds 848
+   MiB per search    218    296    296      0      0      0      0      0      0    548    548      0 | median nps of searches 2 to 12 421569 | peak 957, after 20 idle seconds 932
+   MiB per search    218      0    295    295      0      0      0      0      0      0    520      0 | median nps of searches 2 to 12 317239 | peak 856, after 20 idle seconds 836
+   MiB per search    218    292    292      0      0      0      0      0      0      0    528      0 | median nps of searches 2 to 12 330715 | peak 913, after 20 idle seconds 893

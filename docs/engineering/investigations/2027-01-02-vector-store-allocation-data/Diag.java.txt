@@ -1,0 +1,70 @@
+package coeusyk.game.chess.core.eval.nnue;
+
+import jdk.incubator.vector.ShortVector;
+import jdk.incubator.vector.VectorShape;
+import jdk.incubator.vector.VectorSpecies;
+
+/**
+ * Diagnostic start of the unchanged engine. It runs one step on the main thread and then UciApplication.main.
+ *   none     nothing (control for the other class path)
+ *   pollute  stores half-width short vectors beside full-width ones, so that the JDK's ShortVector.intoArray has seen two classes before the engine uses it
+ *   warm     runs the accumulator kernels until they are compiled, and only then the output kernels
+ *   reverse  the same kernels and the same number of calls, with the output kernels first
+ */
+public final class Diag {
+    static long sink;
+
+    public static void main(String[] args) throws Exception {
+        long start = System.nanoTime();
+        long before = allocated();
+        switch (args[0]) {
+            case "pollute" -> pollute();
+            case "warm" -> { accumulators(); output(); }
+            case "reverse" -> { output(); accumulators(); }
+            default -> { }
+        }
+        System.err.printf("diag %s %d ms %d MiB%n", args[0], (System.nanoTime() - start) / 1_000_000, (allocated() - before) >> 20);
+        coeusyk.game.chess.uci.UciApplication.main(new String[0]);
+    }
+
+    static long allocated() {
+        return ((com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean()).getCurrentThreadAllocatedBytes();
+    }
+
+    static void pollute() {
+        VectorSpecies<Short> full = ShortVector.SPECIES_PREFERRED;
+        VectorSpecies<Short> half = VectorSpecies.of(short.class, VectorShape.forBitSize(full.vectorBitSize() / 2));
+        short[] a = new short[64];
+        for (int i = 0; i < 30_000; i++) {
+            ShortVector.fromArray(full, a, 0).intoArray(a, 0);
+            ShortVector.fromArray(half, a, 0).intoArray(a, 0);
+        }
+    }
+
+    /** Until a call allocates nothing for a while, which is the case once C2's code is used, or 2 seconds have passed. */
+    static void until(Runnable kernel) {
+        long end = System.nanoTime() + 2_000_000_000L;
+        for (int quiet = 0; quiet < 20 && System.nanoTime() < end; ) {
+            long b = allocated();
+            for (int i = 0; i < 50; i++) {
+                kernel.run();
+            }
+            quiet = allocated() - b < 4096 ? quiet + 1 : 0;
+        }
+    }
+
+    static final int W = Integer.getInteger("diag.width", 512);
+    static final short[] WEIGHTS = new short[W * 8], X = new short[W], Y = new short[W];
+    static final int[] OUT = new int[2 * W];
+
+    static void accumulators() {
+        until(() -> NnueAccumulatorVectorOps.copySubAdd(X, Y, 1, 2, WEIGHTS));
+        until(() -> NnueAccumulatorVectorOps.copySubAddSub(X, Y, 1, 2, 3, WEIGHTS));
+        until(() -> NnueAccumulatorVectorOps.copySubAddSubAdd(X, Y, 1, 2, 3, 4, WEIGHTS));
+    }
+
+    static void output() {
+        until(() -> sink += NnueAccumulatorVectorOps.dotScrelu(X, Y, OUT, 0, 255));
+        until(() -> sink += NnueAccumulatorVectorOps.dotCrelu(X, Y, OUT, 0, 255));
+    }
+}

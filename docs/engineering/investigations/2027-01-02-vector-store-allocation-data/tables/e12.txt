@@ -1,0 +1,13 @@
+arm                        bad mode | peak median (max) | MiB/s after 2 s, good / bad | nps good / bad
+h512 t4 same long           3 of  6 |   624 (  994) |      18 /    4174 |  470534 /  387108
+h512 t4 exact long          0 of  6 |   350 (  387) |      17 /       - |  470002 /       -
+h512 t4 warm long           0 of  6 |   405 (  432) |      33 /       - |  479916 /       -
+h512 t8 same long           5 of  6 |  1289 ( 1315) |      40 /   14787 |  415068 /  268594
+h512 t8 exact long          0 of  6 |   528 (  620) |      32 /       - |  417425 /       -
+h512 t8 warm long           0 of  6 |   490 (  496) |      44 /       - |  427844 /       -
+e1 t4 same long             0 of  6 |   313 (  334) |      15 /       - |  508324 /       -
+e1 t4 exact long            0 of  6 |   317 (  327) |      13 /       - |  521206 /       -
+e1 t4 warm long             0 of  6 |   402 (  420) |      34 /       - |  524338 /       -
+e1 t8 same long             4 of  6 |   882 ( 1066) |      26 /    8156 |  462007 /  380858
+e1 t8 exact long            0 of  6 |   481 (  523) |      29 /       - |  463130 /       -
+e1 t8 warm long             0 of  6 |   478 (  486) |      44 /       - |  466834 /       -
